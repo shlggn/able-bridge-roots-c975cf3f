@@ -127,8 +127,8 @@ export default function MentorProfile() {
   // Shared experience badge logic
   const showSharedExperience = (() => {
     if (!user || !authProfile) return false
-    const menteeTypes = (authProfile as Record<string, unknown>).disability_types as string[] | null
-    const menteeVis = (authProfile as Record<string, unknown>).disability_visibility as string | null
+    const menteeTypes = (authProfile as unknown as Record<string, unknown>).disability_types as string[] | null
+    const menteeVis = (authProfile as unknown as Record<string, unknown>).disability_visibility as string | null
     const mentorTypes = mentorProfile?.disability_types
     const mentorVis = mentorProfile?.disability_visibility
     if (!menteeTypes || !mentorTypes) return false
