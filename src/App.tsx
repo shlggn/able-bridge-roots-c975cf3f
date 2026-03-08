@@ -14,7 +14,9 @@ import ResetPassword from "./pages/ResetPassword";
 import VerifyEmail from "./pages/VerifyEmail";
 import Onboarding from "./pages/Onboarding";
 import MentorProfileEdit from "./pages/MentorProfileEdit";
-import MentorProfile from "./pages/MentorProfile";
+import MentorProfilePage from "./pages/MentorProfile";
+import MentorServices from "./pages/MentorServices";
+import ServiceForm from "./pages/ServiceForm";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();

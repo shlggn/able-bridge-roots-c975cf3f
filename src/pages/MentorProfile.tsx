@@ -305,11 +305,7 @@ export default function MentorProfile() {
           </TabsContent>
 
           <TabsContent value="services" className="mt-6">
-            <EmptyState
-              icon={BookOpen}
-              heading="No services yet"
-              description={`${fullName} hasn't added services yet.`}
-            />
+            <ServiceCards mentorId={mentor.user_id} mentorName={fullName} />
           </TabsContent>
 
           <TabsContent value="reviews" className="mt-6">
