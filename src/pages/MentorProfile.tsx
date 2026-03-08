@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button"
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
 import { EmptyState } from "@/components/EmptyState"
 import { Skeleton } from "@/components/ui/skeleton"
+import { ServiceCards } from "@/components/mentor/ServiceCards"
 import {
   ArrowLeft, MapPin, Globe, Clock, CheckCircle2, Heart,
   ExternalLink, Briefcase, Shield, MessageSquare, Star, BookOpen,
@@ -304,11 +305,7 @@ export default function MentorProfile() {
           </TabsContent>
 
           <TabsContent value="services" className="mt-6">
-            <EmptyState
-              icon={BookOpen}
-              heading="No services yet"
-              description={`${fullName} hasn't added services yet.`}
-            />
+            <ServiceCards mentorId={mentor.user_id} mentorName={fullName} />
           </TabsContent>
 
           <TabsContent value="reviews" className="mt-6">
