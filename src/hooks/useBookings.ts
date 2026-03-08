@@ -94,11 +94,15 @@ export function useBookings(role: "mentee" | "mentor" = "mentee") {
   }) => {
     if (!user) return null
     const icsUid = crypto.randomUUID()
+    
+    // Determine initial status based on payment
+    const initialStatus = booking.payment_status === "not_required" ? "confirmed" : "pending"
+    
     const { data, error } = await supabase.from("bookings").insert([{
       mentee_id: user.id,
       mentor_id: booking.mentor_id,
       service_id: booking.service_id,
-      status: "confirmed",
+      status: initialStatus,
       scheduled_at: booking.scheduled_at || null,
       duration_minutes: booking.duration_minutes || null,
       mentee_timezone: booking.mentee_timezone,
@@ -112,7 +116,11 @@ export function useBookings(role: "mentee" | "mentor" = "mentee") {
       toast.error("Failed to create booking")
       return null
     }
-    toast.success("Booking confirmed!")
+    
+    if (initialStatus === "confirmed") {
+      toast.success("Booking confirmed!")
+    }
+    
     await fetchBookings()
     return data
   }, [user, fetchBookings])

@@ -17,12 +17,14 @@ function TopNav() {
       { label: "Discover", path: "/discover" },
       { label: "Sessions", path: "/sessions" },
       { label: "Saved", path: "/discover/saved" },
+      { label: "Billing", path: "/billing" },
     ]
     if (isMentor) {
       links.push(
         { label: "My Services", path: "/mentor/services" },
         { label: "Availability", path: "/mentor/availability" },
         { label: "Schedule", path: "/mentor/schedule" },
+        { label: "Payouts", path: "/mentor/payouts" },
       )
     }
     return links
