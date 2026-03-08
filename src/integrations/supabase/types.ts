@@ -14,7 +14,148 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      accessibility_settings: {
+        Row: {
+          dyslexia_font: boolean | null
+          font_scale: number | null
+          high_contrast: boolean | null
+          reduced_motion: boolean | null
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          dyslexia_font?: boolean | null
+          font_scale?: number | null
+          high_contrast?: boolean | null
+          reduced_motion?: boolean | null
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          dyslexia_font?: boolean | null
+          font_scale?: number | null
+          high_contrast?: boolean | null
+          reduced_motion?: boolean | null
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "accessibility_settings_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      onboarding_responses: {
+        Row: {
+          created_at: string | null
+          id: string
+          response: Json | null
+          step: number
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          response?: Json | null
+          step: number
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          response?: Json | null
+          step?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "onboarding_responses_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          bio: string | null
+          communication_prefs: string[] | null
+          company: string | null
+          created_at: string | null
+          disability_connection: string | null
+          disability_statement: string | null
+          disability_types: string[] | null
+          disability_visibility: string | null
+          experience_level: string | null
+          expertise_areas: string[] | null
+          full_name: string | null
+          goals: string[] | null
+          id: string
+          job_title: string | null
+          mentee_preference: string | null
+          mentorship_style: string | null
+          onboarding_complete: boolean | null
+          professional_headline: string | null
+          role: string
+          updated_at: string | null
+          years_experience: string | null
+        }
+        Insert: {
+          avatar_url?: string | null
+          bio?: string | null
+          communication_prefs?: string[] | null
+          company?: string | null
+          created_at?: string | null
+          disability_connection?: string | null
+          disability_statement?: string | null
+          disability_types?: string[] | null
+          disability_visibility?: string | null
+          experience_level?: string | null
+          expertise_areas?: string[] | null
+          full_name?: string | null
+          goals?: string[] | null
+          id: string
+          job_title?: string | null
+          mentee_preference?: string | null
+          mentorship_style?: string | null
+          onboarding_complete?: boolean | null
+          professional_headline?: string | null
+          role?: string
+          updated_at?: string | null
+          years_experience?: string | null
+        }
+        Update: {
+          avatar_url?: string | null
+          bio?: string | null
+          communication_prefs?: string[] | null
+          company?: string | null
+          created_at?: string | null
+          disability_connection?: string | null
+          disability_statement?: string | null
+          disability_types?: string[] | null
+          disability_visibility?: string | null
+          experience_level?: string | null
+          expertise_areas?: string[] | null
+          full_name?: string | null
+          goals?: string[] | null
+          id?: string
+          job_title?: string | null
+          mentee_preference?: string | null
+          mentorship_style?: string | null
+          onboarding_complete?: boolean | null
+          professional_headline?: string | null
+          role?: string
+          updated_at?: string | null
+          years_experience?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
