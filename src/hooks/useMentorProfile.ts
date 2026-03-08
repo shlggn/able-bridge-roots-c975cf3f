@@ -98,12 +98,23 @@ export function useMentorProfile() {
       const initial = {
         user_id: user.id,
         username,
-        ...defaultProfile,
-        avatar_url: profile?.avatar_url || "",
+        headline: defaultProfile.headline || null,
+        bio: defaultProfile.bio || null,
+        community_statement: defaultProfile.community_statement || null,
+        avatar_url: profile?.avatar_url || null,
+        location: defaultProfile.location || null,
+        timezone: defaultProfile.timezone || null,
+        languages: defaultProfile.languages,
+        work_experience: JSON.parse(JSON.stringify(defaultProfile.work_experience)),
+        accessibility_offerings: defaultProfile.accessibility_offerings,
+        max_weekly_bookings: defaultProfile.max_weekly_bookings,
+        response_time: defaultProfile.response_time,
+        mentorship_style: defaultProfile.mentorship_style || null,
+        mentee_preference: defaultProfile.mentee_preference || null,
       }
       const { data: created, error } = await supabase
         .from("mentor_profiles")
-        .insert(initial as Record<string, unknown>)
+        .insert(initial)
         .select()
         .single()
       if (created) {
