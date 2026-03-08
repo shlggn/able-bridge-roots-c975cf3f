@@ -168,23 +168,69 @@ export function BookingDrawer({ open, onClose, service, mentorId, mentorName, me
     if (!user) return
     setSubmitting(true)
 
-    const answersArr = questions.map((q, i) => ({ question: q.question, answer: answers[i] || "" }))
-    const result = await createBooking({
-      mentor_id: mentorId,
-      service_id: service.id,
-      scheduled_at: selectedSlot?.start.toISOString() || null,
-      duration_minutes: service.duration_minutes,
-      mentee_timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-      pre_booking_answers: answersArr,
-      mentee_accessibility_notes: accessNotes || undefined,
-      payment_status: service.is_free ? "not_required" : "pending",
-    })
+    try {
+      const answersArr = questions.map((q, i) => ({ question: q.question, answer: answers[i] || "" }))
+      
+      if (service.is_free) {
+        // Free service: create booking directly
+        const result = await createBooking({
+          mentor_id: mentorId,
+          service_id: service.id,
+          scheduled_at: selectedSlot?.start.toISOString() || null,
+          duration_minutes: service.duration_minutes,
+          mentee_timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+          pre_booking_answers: answersArr,
+          mentee_accessibility_notes: accessNotes || undefined,
+          payment_status: "not_required",
+        })
 
-    if (result) {
-      setCreatedBooking({ id: result.id, ics_uid: result.ics_uid || crypto.randomUUID() })
-      setStep("success")
+        if (result) {
+          setCreatedBooking({ id: result.id, ics_uid: result.ics_uid || crypto.randomUUID() })
+          setStep("success")
+        }
+      } else {
+        // Paid service: create booking in pending state then process payment
+        const result = await createBooking({
+          mentor_id: mentorId,
+          service_id: service.id,
+          scheduled_at: selectedSlot?.start.toISOString() || null,
+          duration_minutes: service.duration_minutes,
+          mentee_timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+          pre_booking_answers: answersArr,
+          mentee_accessibility_notes: accessNotes || undefined,
+          payment_status: "pending",
+        })
+
+        if (result) {
+          // Call checkout function
+          const { data, error } = await supabase.functions.invoke("create-checkout-session", {
+            body: {
+              booking_id: result.id,
+              service_id: service.id,
+              mentor_id: mentorId,
+              return_url: `${window.location.origin}/booking/success`,
+            },
+          })
+
+          if (error) {
+            throw new Error(error.message)
+          }
+
+          if (data?.auto_confirmed) {
+            // For demo: skip Stripe and go to success
+            setCreatedBooking({ id: result.id, ics_uid: result.ics_uid || crypto.randomUUID() })
+            setStep("success")
+          } else if (data?.checkout_url) {
+            // In production: redirect to Stripe Checkout
+            window.location.href = data.checkout_url
+          }
+        }
+      }
+    } catch (error) {
+      console.error("Booking error:", error)
+    } finally {
+      setSubmitting(false)
     }
-    setSubmitting(false)
   }
 
   const downloadICS = () => {
