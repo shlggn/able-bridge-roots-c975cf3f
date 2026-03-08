@@ -1,0 +1,141 @@
+import * as React from "react"
+import { Link, useLocation } from "react-router-dom"
+import { Menu, X } from "lucide-react"
+
+const navLinks = [
+  { label: "Home", path: "/" },
+  { label: "Design System", path: "/design-system" },
+]
+
+function TopNav() {
+  const [mobileOpen, setMobileOpen] = React.useState(false)
+  const location = useLocation()
+
+  // Close mobile menu on route change
+  React.useEffect(() => {
+    setMobileOpen(false)
+  }, [location.pathname])
+
+  // Trap focus & close on escape
+  React.useEffect(() => {
+    if (!mobileOpen) return
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileOpen(false)
+    }
+    document.addEventListener("keydown", handler)
+    return () => document.removeEventListener("keydown", handler)
+  }, [mobileOpen])
+
+  return (
+    <header className="sticky top-0 z-50 w-full border-b bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/80">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4">
+        {/* Logo */}
+        <Link to="/" className="flex items-center gap-2 min-h-[44px]" aria-label="AbleBridge home">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground font-bold text-lg">
+            A
+          </div>
+          <span className="text-lg font-bold text-foreground">AbleBridge</span>
+        </Link>
+
+        {/* Desktop nav */}
+        <nav className="hidden md:flex items-center gap-1" aria-label="Main navigation">
+          {navLinks.map((link) => (
+            <Link
+              key={link.path}
+              to={link.path}
+              className={`px-4 py-2 rounded-lg text-sm font-medium min-h-[44px] flex items-center transition-colors ${
+                location.pathname === link.path
+                  ? "bg-secondary text-secondary-foreground"
+                  : "text-muted-foreground hover:text-foreground hover:bg-muted"
+              }`}
+            >
+              {link.label}
+            </Link>
+          ))}
+        </nav>
+
+        {/* Desktop auth placeholder */}
+        <div className="hidden md:flex items-center gap-2">
+          <span className="text-sm text-muted-foreground">Auth coming in Prompt 02</span>
+        </div>
+
+        {/* Mobile hamburger */}
+        <button
+          className="md:hidden flex h-11 w-11 items-center justify-center rounded-lg hover:bg-muted"
+          onClick={() => setMobileOpen(true)}
+          aria-label="Open menu"
+        >
+          <Menu className="h-5 w-5" />
+        </button>
+      </div>
+
+      {/* Mobile drawer */}
+      {mobileOpen && (
+        <>
+          <div className="fixed inset-0 z-50 bg-foreground/40" onClick={() => setMobileOpen(false)} aria-hidden="true" />
+          <div className="fixed inset-y-0 right-0 z-50 w-72 bg-card border-l shadow-xl p-5" role="dialog" aria-label="Mobile navigation">
+            <div className="flex justify-end mb-6">
+              <button
+                onClick={() => setMobileOpen(false)}
+                className="flex h-11 w-11 items-center justify-center rounded-lg hover:bg-muted"
+                aria-label="Close menu"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <nav className="flex flex-col gap-1" aria-label="Mobile navigation">
+              {navLinks.map((link) => (
+                <Link
+                  key={link.path}
+                  to={link.path}
+                  className={`px-4 py-3 rounded-lg text-sm font-medium min-h-[44px] flex items-center transition-colors ${
+                    location.pathname === link.path
+                      ? "bg-secondary text-secondary-foreground"
+                      : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                  }`}
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </nav>
+          </div>
+        </>
+      )}
+    </header>
+  )
+}
+
+function Footer() {
+  return (
+    <footer className="border-t bg-card">
+      <div className="mx-auto max-w-7xl px-4 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <p className="text-sm text-muted-foreground">
+          © {new Date().getFullYear()} AbleBridge. Built for the disability community.
+        </p>
+        <div className="flex items-center gap-4 text-sm">
+          <Link to="/design-system" className="text-muted-foreground hover:text-foreground min-h-[44px] flex items-center">
+            Design System <span className="text-xs ml-1">(dev)</span>
+          </Link>
+        </div>
+      </div>
+    </footer>
+  )
+}
+
+interface PageLayoutProps {
+  children: React.ReactNode
+}
+
+export function PageLayout({ children }: PageLayoutProps) {
+  return (
+    <div className="flex min-h-screen flex-col">
+      <TopNav />
+      <main className="flex-1">
+        <div className="mx-auto max-w-7xl px-4 py-8">
+          {children}
+        </div>
+      </main>
+      <Footer />
+    </div>
+  )
+}
