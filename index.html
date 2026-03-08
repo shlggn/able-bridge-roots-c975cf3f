@@ -3,22 +3,26 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <!-- TODO: Set the document title to the name of your application -->
-    <title>Lovable App</title>
-    <meta name="description" content="Lovable Generated Project" />
-    <meta name="author" content="Lovable" />
-
-    <!-- TODO: Update og:title to match your application name -->
-    <meta property="og:title" content="Lovable App" />
-    <meta property="og:description" content="Lovable Generated Project" />
+    <title>AbleBridge — Mentorship for the Disability Community</title>
+    <meta name="description" content="AbleBridge is a mentorship marketplace built exclusively for the disability community. Find mentors for career growth, job search, skill building, and lived-experience support." />
+    <meta property="og:title" content="AbleBridge — Mentorship for the Disability Community" />
+    <meta property="og:description" content="Find mentors for career growth, job search, skill building, and lived-experience support." />
     <meta property="og:type" content="website" />
-    <meta property="og:image" content="https://lovable.dev/opengraph-image-p98pqg.png" />
-
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:site" content="@Lovable" />
-    <meta name="twitter:image" content="https://lovable.dev/opengraph-image-p98pqg.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <script>
+      // Load accessibility settings before render to prevent FOUC
+      try {
+        var s = JSON.parse(localStorage.getItem('ab_accessibility') || '{}');
+        var h = document.documentElement;
+        if (s.fontScale) h.style.setProperty('--font-scale', String(s.fontScale));
+        if (s.highContrast) h.setAttribute('data-theme', 'high-contrast');
+        if (s.dyslexiaFont) h.setAttribute('data-font', 'dyslexic');
+        if (s.reducedMotion) h.setAttribute('data-motion', 'reduced');
+      } catch(e) {}
+    </script>
   </head>
-
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
