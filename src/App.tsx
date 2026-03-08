@@ -17,6 +17,8 @@ import MentorProfileEdit from "./pages/MentorProfileEdit";
 import MentorProfilePage from "./pages/MentorProfile";
 import MentorServices from "./pages/MentorServices";
 import ServiceForm from "./pages/ServiceForm";
+import Discover from "./pages/Discover";
+import SavedMentors from "./pages/SavedMentors";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
