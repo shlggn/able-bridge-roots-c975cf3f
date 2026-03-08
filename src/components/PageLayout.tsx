@@ -4,17 +4,29 @@ import { Menu, X, LogOut } from "lucide-react"
 import { useAuth } from "@/contexts/AuthContext"
 import { Button } from "@/components/ui/button"
 
-const navLinks = [
-  { label: "Home", path: "/" },
-  { label: "Discover", path: "/discover" },
-  { label: "Saved", path: "/discover/saved" },
-  { label: "Design System", path: "/design-system" },
-]
-
 function TopNav() {
   const [mobileOpen, setMobileOpen] = React.useState(false)
   const location = useLocation()
   const { user, profile, signOut } = useAuth()
+
+  const isMentor = profile?.role === "mentor" || profile?.role === "both"
+
+  const navLinks = React.useMemo(() => {
+    const links = [
+      { label: "Home", path: "/" },
+      { label: "Discover", path: "/discover" },
+      { label: "Sessions", path: "/sessions" },
+      { label: "Saved", path: "/discover/saved" },
+    ]
+    if (isMentor) {
+      links.push(
+        { label: "My Services", path: "/mentor/services" },
+        { label: "Availability", path: "/mentor/availability" },
+        { label: "Schedule", path: "/mentor/schedule" },
+      )
+    }
+    return links
+  }, [isMentor])
 
   React.useEffect(() => {
     setMobileOpen(false)
