@@ -17,8 +17,12 @@ import MentorProfileEdit from "./pages/MentorProfileEdit";
 import MentorProfilePage from "./pages/MentorProfile";
 import MentorServices from "./pages/MentorServices";
 import ServiceForm from "./pages/ServiceForm";
+import MentorAvailability from "./pages/MentorAvailability";
+import MentorSchedule from "./pages/MentorSchedule";
 import Discover from "./pages/Discover";
 import SavedMentors from "./pages/SavedMentors";
+import Sessions from "./pages/Sessions";
+import SessionNotes from "./pages/SessionNotes";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -44,9 +48,13 @@ const App = () => (
             <Route path="/mentor/services" element={<RequireAuth><MentorServices /></RequireAuth>} />
             <Route path="/mentor/services/new" element={<RequireAuth><ServiceForm /></RequireAuth>} />
             <Route path="/mentor/services/:id/edit" element={<RequireAuth><ServiceForm /></RequireAuth>} />
+            <Route path="/mentor/availability" element={<RequireAuth><MentorAvailability /></RequireAuth>} />
+            <Route path="/mentor/schedule" element={<RequireAuth><MentorSchedule /></RequireAuth>} />
             <Route path="/mentor/:username" element={<MentorProfilePage />} />
             <Route path="/discover" element={<RequireAuth><Discover /></RequireAuth>} />
             <Route path="/discover/saved" element={<RequireAuth><SavedMentors /></RequireAuth>} />
+            <Route path="/sessions" element={<RequireAuth><Sessions /></RequireAuth>} />
+            <Route path="/sessions/:bookingId/notes" element={<RequireAuth><SessionNotes /></RequireAuth>} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </AuthProvider>

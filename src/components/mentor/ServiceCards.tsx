@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { EmptyState } from "@/components/EmptyState"
+import { BookingDrawer } from "@/components/booking/BookingDrawer"
 import { getServiceType } from "@/lib/serviceTypes"
 import { Clock, Video, FileText, ArrowLeftRight, BookOpen, ChevronDown } from "lucide-react"
 import type { ServiceData } from "@/hooks/useServices"
@@ -11,6 +12,7 @@ import type { ServiceData } from "@/hooks/useServices"
 interface Props {
   mentorId: string
   mentorName: string
+  mentorAvatar?: string | null
 }
 
 function DeliveryInfo({ service }: { service: ServiceData }) {
@@ -36,10 +38,11 @@ function DeliveryInfo({ service }: { service: ServiceData }) {
   )
 }
 
-export function ServiceCards({ mentorId, mentorName }: Props) {
+export function ServiceCards({ mentorId, mentorName, mentorAvatar }: Props) {
   const [services, setServices] = React.useState<ServiceData[]>([])
   const [loading, setLoading] = React.useState(true)
   const [expanded, setExpanded] = React.useState<Record<string, boolean>>({})
+  const [bookingService, setBookingService] = React.useState<ServiceData | null>(null)
 
   React.useEffect(() => {
     async function load() {
@@ -78,55 +81,68 @@ export function ServiceCards({ mentorId, mentorName }: Props) {
   }
 
   return (
-    <div className="space-y-4">
-      {services.map((service) => {
-        const st = getServiceType(service.type)
-        const Icon = st.icon
-        const isExpanded = expanded[service.id]
-        const descTruncated = service.description.length > 120
+    <>
+      <div className="space-y-4">
+        {services.map((service) => {
+          const st = getServiceType(service.type)
+          const Icon = st.icon
+          const isExpanded = expanded[service.id]
+          const descTruncated = service.description.length > 120
 
-        return (
-          <div key={service.id} className="rounded-xl border border-border bg-card p-5">
-            <div className="flex items-start gap-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-secondary">
-                <Icon className="h-6 w-6 text-primary" aria-hidden="true" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-start justify-between gap-2">
-                  <h3 className="font-semibold text-foreground">{service.title}</h3>
-                  {service.is_free ? (
-                    <Badge className="bg-success text-primary-foreground shrink-0">Free</Badge>
-                  ) : (
-                    <Badge variant="default" className="shrink-0">${Number(service.price_usd).toFixed(0)}</Badge>
-                  )}
+          return (
+            <div key={service.id} className="rounded-xl border border-border bg-card p-5">
+              <div className="flex items-start gap-4">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-secondary">
+                  <Icon className="h-6 w-6 text-primary" aria-hidden="true" />
                 </div>
-                <div className="mt-1.5">
-                  <DeliveryInfo service={service} />
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-start justify-between gap-2">
+                    <h3 className="font-semibold text-foreground">{service.title}</h3>
+                    {service.is_free ? (
+                      <Badge className="bg-success text-primary-foreground shrink-0">Free</Badge>
+                    ) : (
+                      <Badge variant="default" className="shrink-0">${Number(service.price_usd).toFixed(0)}</Badge>
+                    )}
+                  </div>
+                  <div className="mt-1.5">
+                    <DeliveryInfo service={service} />
+                  </div>
+                  <div className="mt-2">
+                    <p className="text-sm text-foreground whitespace-pre-wrap">
+                      {isExpanded || !descTruncated
+                        ? service.description
+                        : service.description.slice(0, 120) + "…"}
+                    </p>
+                    {descTruncated && (
+                      <button
+                        onClick={() => setExpanded(prev => ({ ...prev, [service.id]: !isExpanded }))}
+                        className="text-xs text-primary hover:underline mt-1 min-h-[28px] inline-flex items-center gap-0.5"
+                      >
+                        {isExpanded ? "Show less" : "Read more"}
+                        <ChevronDown className={`h-3 w-3 transition-transform ${isExpanded ? "rotate-180" : ""}`} aria-hidden="true" />
+                      </button>
+                    )}
+                  </div>
+                  <Button variant="primary" className="w-full mt-4" onClick={() => setBookingService(service)}>
+                    Book This
+                  </Button>
                 </div>
-                <div className="mt-2">
-                  <p className="text-sm text-foreground whitespace-pre-wrap">
-                    {isExpanded || !descTruncated
-                      ? service.description
-                      : service.description.slice(0, 120) + "…"}
-                  </p>
-                  {descTruncated && (
-                    <button
-                      onClick={() => setExpanded(prev => ({ ...prev, [service.id]: !isExpanded }))}
-                      className="text-xs text-primary hover:underline mt-1 min-h-[28px] inline-flex items-center gap-0.5"
-                    >
-                      {isExpanded ? "Show less" : "Read more"}
-                      <ChevronDown className={`h-3 w-3 transition-transform ${isExpanded ? "rotate-180" : ""}`} aria-hidden="true" />
-                    </button>
-                  )}
-                </div>
-                <Button variant="primary" className="w-full mt-4">
-                  Book This
-                </Button>
               </div>
             </div>
-          </div>
-        )
-      })}
-    </div>
+          )
+        })}
+      </div>
+
+      {bookingService && (
+        <BookingDrawer
+          open={!!bookingService}
+          onClose={() => setBookingService(null)}
+          service={bookingService}
+          mentorId={mentorId}
+          mentorName={mentorName}
+          mentorAvatar={mentorAvatar}
+        />
+      )}
+    </>
   )
 }
