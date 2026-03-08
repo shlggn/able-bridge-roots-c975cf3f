@@ -102,7 +102,7 @@ export function useBookings(role: "mentee" | "mentor" = "mentee") {
       scheduled_at: booking.scheduled_at || null,
       duration_minutes: booking.duration_minutes || null,
       mentee_timezone: booking.mentee_timezone,
-      pre_booking_answers: booking.pre_booking_answers || [],
+      pre_booking_answers: (booking.pre_booking_answers || []) as import("@/integrations/supabase/types").Json,
       mentee_accessibility_notes: booking.mentee_accessibility_notes || null,
       payment_status: booking.payment_status || "not_required",
       ics_uid: icsUid,
