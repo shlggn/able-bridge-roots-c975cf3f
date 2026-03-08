@@ -46,38 +46,37 @@ export function useBookings(role: "mentee" | "mentor" = "mentee") {
     const col = role === "mentee" ? "mentee_id" : "mentor_id"
     const { data } = await supabase
       .from("bookings")
-      .select(`
-        *,
-        service:services(title, type, delivery_format, duration_minutes, is_free, price_usd, cancellation_policy)
-      `)
+      .select(`*`)
       .eq(col, user.id)
       .order("created_at", { ascending: false })
 
     if (data) {
-      // Fetch mentor/mentee profiles separately
       const enriched: Booking[] = []
-      for (const b of data) {
-        const profileId = role === "mentee" ? b.mentor_id : b.mentee_id
-        const profileTable = role === "mentee" ? "mentor_profiles" : "profiles"
-        const profileCol = role === "mentee" ? "user_id" : "id"
-        const { data: prof } = await supabase
-          .from(profileTable as "profiles")
-          .select(role === "mentee" ? "username, avatar_url, headline" : "full_name, avatar_url, communication_prefs")
-          .eq(profileCol, profileId)
-          .single()
+      for (const b of data as Array<Record<string, unknown>>) {
+        // Fetch service
+        const { data: svc } = await supabase.from("services").select("title, type, delivery_format, duration_minutes, is_free, price_usd, cancellation_policy").eq("id", b.service_id as string).single()
 
+        // Fetch profiles
+        let mentorProfile = undefined
         let mentorName: string | null = null
+        let menteeProfile = undefined
+
         if (role === "mentee") {
-          const { data: mProf } = await supabase.from("profiles").select("full_name").eq("id", b.mentor_id).single()
+          const { data: mp } = await supabase.from("mentor_profiles").select("username, avatar_url, headline").eq("user_id", b.mentor_id as string).single()
+          mentorProfile = mp as Booking["mentor_profile"]
+          const { data: mProf } = await supabase.from("profiles").select("full_name").eq("id", b.mentor_id as string).single()
           mentorName = mProf?.full_name || null
+        } else {
+          const { data: mp } = await supabase.from("profiles").select("full_name, avatar_url, communication_prefs").eq("id", b.mentee_id as string).single()
+          menteeProfile = mp as Booking["mentee_profile"]
         }
 
         enriched.push({
-          ...b,
-          service: b.service as Booking["service"],
-          ...(role === "mentee"
-            ? { mentor_profile: prof as Booking["mentor_profile"], mentor_name: mentorName }
-            : { mentee_profile: prof as Booking["mentee_profile"] }),
+          ...(b as unknown as Booking),
+          service: svc as Booking["service"],
+          mentor_profile: mentorProfile,
+          mentor_name: mentorName,
+          mentee_profile: menteeProfile,
         })
       }
       setBookings(enriched)
@@ -94,7 +93,8 @@ export function useBookings(role: "mentee" | "mentor" = "mentee") {
     payment_status?: string
   }) => {
     if (!user) return null
-    const { data, error } = await supabase.from("bookings").insert({
+    const icsUid = crypto.randomUUID()
+    const { data, error } = await supabase.from("bookings").insert([{
       mentee_id: user.id,
       mentor_id: booking.mentor_id,
       service_id: booking.service_id,
@@ -105,8 +105,8 @@ export function useBookings(role: "mentee" | "mentor" = "mentee") {
       pre_booking_answers: booking.pre_booking_answers || [],
       mentee_accessibility_notes: booking.mentee_accessibility_notes || null,
       payment_status: booking.payment_status || "not_required",
-      ics_uid: crypto.randomUUID(),
-    }).select().single()
+      ics_uid: icsUid,
+    }]).select().single()
 
     if (error) {
       toast.error("Failed to create booking")
