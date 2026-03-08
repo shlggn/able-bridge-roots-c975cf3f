@@ -39,7 +39,10 @@ const App = () => (
             <Route path="/verify-email" element={<VerifyEmail />} />
             <Route path="/onboarding" element={<RequireAuth><Onboarding /></RequireAuth>} />
             <Route path="/mentor/profile/edit" element={<RequireAuth><MentorProfileEdit /></RequireAuth>} />
-            <Route path="/mentor/:username" element={<MentorProfile />} />
+            <Route path="/mentor/services" element={<RequireAuth><MentorServices /></RequireAuth>} />
+            <Route path="/mentor/services/new" element={<RequireAuth><ServiceForm /></RequireAuth>} />
+            <Route path="/mentor/services/:id/edit" element={<RequireAuth><ServiceForm /></RequireAuth>} />
+            <Route path="/mentor/:username" element={<MentorProfilePage />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </AuthProvider>
