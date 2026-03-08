@@ -11,6 +11,7 @@ interface Profile {
   onboarding_complete: boolean | null
   disability_types: string[] | null
   disability_visibility: string | null
+  communication_prefs: string[] | null
 }
 
 interface AuthContextType {
