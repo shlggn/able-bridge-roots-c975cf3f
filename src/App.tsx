@@ -45,6 +45,8 @@ const App = () => (
             <Route path="/mentor/services/new" element={<RequireAuth><ServiceForm /></RequireAuth>} />
             <Route path="/mentor/services/:id/edit" element={<RequireAuth><ServiceForm /></RequireAuth>} />
             <Route path="/mentor/:username" element={<MentorProfilePage />} />
+            <Route path="/discover" element={<RequireAuth><Discover /></RequireAuth>} />
+            <Route path="/discover/saved" element={<RequireAuth><SavedMentors /></RequireAuth>} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </AuthProvider>
