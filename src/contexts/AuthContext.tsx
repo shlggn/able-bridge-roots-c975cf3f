@@ -9,6 +9,8 @@ interface Profile {
   full_name: string | null
   avatar_url: string | null
   onboarding_complete: boolean | null
+  disability_types: string[] | null
+  disability_visibility: string | null
 }
 
 interface AuthContextType {
@@ -42,7 +44,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const fetchProfile = React.useCallback(async (userId: string) => {
     const { data } = await supabase
       .from("profiles")
-      .select("id, role, full_name, avatar_url, onboarding_complete")
+      .select("id, role, full_name, avatar_url, onboarding_complete, disability_types, disability_visibility")
       .eq("id", userId)
       .single()
     setProfile(data)

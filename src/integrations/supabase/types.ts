@@ -49,6 +49,127 @@ export type Database = {
           },
         ]
       }
+      external_profile_links: {
+        Row: {
+          created_at: string | null
+          display_order: number | null
+          id: string
+          mentor_id: string
+          platform: string
+          url: string
+        }
+        Insert: {
+          created_at?: string | null
+          display_order?: number | null
+          id?: string
+          mentor_id: string
+          platform: string
+          url: string
+        }
+        Update: {
+          created_at?: string | null
+          display_order?: number | null
+          id?: string
+          mentor_id?: string
+          platform?: string
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "external_profile_links_mentor_id_fkey"
+            columns: ["mentor_id"]
+            isOneToOne: false
+            referencedRelation: "mentor_profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      mentor_profiles: {
+        Row: {
+          accessibility_offerings: string[] | null
+          avatar_url: string | null
+          average_rating: number | null
+          bio: string | null
+          community_statement: string | null
+          completeness_score: number | null
+          created_at: string | null
+          headline: string | null
+          languages: string[] | null
+          linkedin_import_data: Json | null
+          location: string | null
+          max_weekly_bookings: number | null
+          mentee_preference: string | null
+          mentorship_style: string | null
+          response_time: string | null
+          review_count: number | null
+          timezone: string | null
+          total_sessions: number | null
+          updated_at: string | null
+          user_id: string
+          username: string
+          verified: boolean | null
+          work_experience: Json | null
+        }
+        Insert: {
+          accessibility_offerings?: string[] | null
+          avatar_url?: string | null
+          average_rating?: number | null
+          bio?: string | null
+          community_statement?: string | null
+          completeness_score?: number | null
+          created_at?: string | null
+          headline?: string | null
+          languages?: string[] | null
+          linkedin_import_data?: Json | null
+          location?: string | null
+          max_weekly_bookings?: number | null
+          mentee_preference?: string | null
+          mentorship_style?: string | null
+          response_time?: string | null
+          review_count?: number | null
+          timezone?: string | null
+          total_sessions?: number | null
+          updated_at?: string | null
+          user_id: string
+          username: string
+          verified?: boolean | null
+          work_experience?: Json | null
+        }
+        Update: {
+          accessibility_offerings?: string[] | null
+          avatar_url?: string | null
+          average_rating?: number | null
+          bio?: string | null
+          community_statement?: string | null
+          completeness_score?: number | null
+          created_at?: string | null
+          headline?: string | null
+          languages?: string[] | null
+          linkedin_import_data?: Json | null
+          location?: string | null
+          max_weekly_bookings?: number | null
+          mentee_preference?: string | null
+          mentorship_style?: string | null
+          response_time?: string | null
+          review_count?: number | null
+          timezone?: string | null
+          total_sessions?: number | null
+          updated_at?: string | null
+          user_id?: string
+          username?: string
+          verified?: boolean | null
+          work_experience?: Json | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mentor_profiles_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       onboarding_responses: {
         Row: {
           created_at: string | null
