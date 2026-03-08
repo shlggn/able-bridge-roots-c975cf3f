@@ -305,7 +305,7 @@ export default function MentorProfile() {
           </TabsContent>
 
           <TabsContent value="services" className="mt-6">
-            <ServiceCards mentorId={mentor.user_id} mentorName={fullName} />
+            <ServiceCards mentorId={mentor.user_id} mentorName={fullName} mentorAvatar={mentor.avatar_url} />
           </TabsContent>
 
           <TabsContent value="reviews" className="mt-6">
