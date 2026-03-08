@@ -1,6 +1,8 @@
 import * as React from "react"
 import { Link, useLocation } from "react-router-dom"
-import { Menu, X } from "lucide-react"
+import { Menu, X, LogOut } from "lucide-react"
+import { useAuth } from "@/contexts/AuthContext"
+import { Button } from "@/components/ui/button"
 
 const navLinks = [
   { label: "Home", path: "/" },
@@ -10,13 +12,12 @@ const navLinks = [
 function TopNav() {
   const [mobileOpen, setMobileOpen] = React.useState(false)
   const location = useLocation()
+  const { user, profile, signOut } = useAuth()
 
-  // Close mobile menu on route change
   React.useEffect(() => {
     setMobileOpen(false)
   }, [location.pathname])
 
-  // Trap focus & close on escape
   React.useEffect(() => {
     if (!mobileOpen) return
     const handler = (e: KeyboardEvent) => {
@@ -29,15 +30,11 @@ function TopNav() {
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/80">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4">
-        {/* Logo */}
         <Link to="/" className="flex items-center gap-2 min-h-[44px]" aria-label="AbleBridge home">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground font-bold text-lg">
-            A
-          </div>
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground font-bold text-lg">A</div>
           <span className="text-lg font-bold text-foreground">AbleBridge</span>
         </Link>
 
-        {/* Desktop nav */}
         <nav className="hidden md:flex items-center gap-1" aria-label="Main navigation">
           {navLinks.map((link) => (
             <Link
@@ -54,12 +51,26 @@ function TopNav() {
           ))}
         </nav>
 
-        {/* Desktop auth placeholder */}
         <div className="hidden md:flex items-center gap-2">
-          <span className="text-sm text-muted-foreground">Auth coming in Prompt 02</span>
+          {user ? (
+            <>
+              <span className="text-sm text-muted-foreground">{profile?.full_name || user.email}</span>
+              <Button variant="ghost" size="sm" onClick={signOut} aria-label="Sign out">
+                <LogOut className="h-4 w-4" />
+              </Button>
+            </>
+          ) : (
+            <>
+              <Link to="/login">
+                <Button variant="ghost" size="sm">Log in</Button>
+              </Link>
+              <Link to="/register">
+                <Button variant="primary" size="sm">Sign up</Button>
+              </Link>
+            </>
+          )}
         </div>
 
-        {/* Mobile hamburger */}
         <button
           className="md:hidden flex h-11 w-11 items-center justify-center rounded-lg hover:bg-muted"
           onClick={() => setMobileOpen(true)}
@@ -69,7 +80,6 @@ function TopNav() {
         </button>
       </div>
 
-      {/* Mobile drawer */}
       {mobileOpen && (
         <>
           <div className="fixed inset-0 z-50 bg-foreground/40" onClick={() => setMobileOpen(false)} aria-hidden="true" />
@@ -98,6 +108,18 @@ function TopNav() {
                 </Link>
               ))}
             </nav>
+            <div className="mt-6 pt-6 border-t space-y-2">
+              {user ? (
+                <Button variant="ghost" className="w-full justify-start" onClick={signOut}>
+                  <LogOut className="h-4 w-4 mr-2" /> Sign out
+                </Button>
+              ) : (
+                <>
+                  <Link to="/login" className="block"><Button variant="ghost" className="w-full">Log in</Button></Link>
+                  <Link to="/register" className="block"><Button variant="primary" className="w-full">Sign up</Button></Link>
+                </>
+              )}
+            </div>
           </div>
         </>
       )}
