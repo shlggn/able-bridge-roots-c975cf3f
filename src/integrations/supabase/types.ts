@@ -49,6 +49,150 @@ export type Database = {
           },
         ]
       }
+      availability_slots: {
+        Row: {
+          blocked_date: string | null
+          buffer_minutes: number
+          created_at: string | null
+          day_of_week: number
+          end_time: string
+          id: string
+          is_recurring: boolean
+          mentor_id: string
+          start_time: string
+        }
+        Insert: {
+          blocked_date?: string | null
+          buffer_minutes?: number
+          created_at?: string | null
+          day_of_week: number
+          end_time: string
+          id?: string
+          is_recurring?: boolean
+          mentor_id: string
+          start_time: string
+        }
+        Update: {
+          blocked_date?: string | null
+          buffer_minutes?: number
+          created_at?: string | null
+          day_of_week?: number
+          end_time?: string
+          id?: string
+          is_recurring?: boolean
+          mentor_id?: string
+          start_time?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "availability_slots_mentor_id_fkey"
+            columns: ["mentor_id"]
+            isOneToOne: false
+            referencedRelation: "mentor_profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      bookings: {
+        Row: {
+          async_feedback_at: string | null
+          async_feedback_due_at: string | null
+          async_feedback_url: string | null
+          async_submission_at: string | null
+          async_submission_url: string | null
+          cancellation_reason: string | null
+          cancelled_at: string | null
+          cancelled_by: string | null
+          completed_at: string | null
+          created_at: string | null
+          duration_minutes: number | null
+          ics_uid: string | null
+          id: string
+          mentee_accessibility_notes: string | null
+          mentee_id: string
+          mentee_timezone: string | null
+          mentor_id: string
+          payment_status: string
+          pre_booking_answers: Json | null
+          scheduled_at: string | null
+          service_id: string
+          status: string
+          video_room_url: string | null
+        }
+        Insert: {
+          async_feedback_at?: string | null
+          async_feedback_due_at?: string | null
+          async_feedback_url?: string | null
+          async_submission_at?: string | null
+          async_submission_url?: string | null
+          cancellation_reason?: string | null
+          cancelled_at?: string | null
+          cancelled_by?: string | null
+          completed_at?: string | null
+          created_at?: string | null
+          duration_minutes?: number | null
+          ics_uid?: string | null
+          id?: string
+          mentee_accessibility_notes?: string | null
+          mentee_id: string
+          mentee_timezone?: string | null
+          mentor_id: string
+          payment_status?: string
+          pre_booking_answers?: Json | null
+          scheduled_at?: string | null
+          service_id: string
+          status?: string
+          video_room_url?: string | null
+        }
+        Update: {
+          async_feedback_at?: string | null
+          async_feedback_due_at?: string | null
+          async_feedback_url?: string | null
+          async_submission_at?: string | null
+          async_submission_url?: string | null
+          cancellation_reason?: string | null
+          cancelled_at?: string | null
+          cancelled_by?: string | null
+          completed_at?: string | null
+          created_at?: string | null
+          duration_minutes?: number | null
+          ics_uid?: string | null
+          id?: string
+          mentee_accessibility_notes?: string | null
+          mentee_id?: string
+          mentee_timezone?: string | null
+          mentor_id?: string
+          payment_status?: string
+          pre_booking_answers?: Json | null
+          scheduled_at?: string | null
+          service_id?: string
+          status?: string
+          video_room_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bookings_mentee_id_fkey"
+            columns: ["mentee_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bookings_mentor_id_fkey"
+            columns: ["mentor_id"]
+            isOneToOne: false
+            referencedRelation: "mentor_profiles"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "bookings_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: false
+            referencedRelation: "services"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       external_profile_links: {
         Row: {
           created_at: string | null
@@ -87,9 +231,11 @@ export type Database = {
       mentor_profiles: {
         Row: {
           accessibility_offerings: string[] | null
+          advance_notice: string | null
           avatar_url: string | null
           average_rating: number | null
           bio: string | null
+          buffer_minutes: number | null
           community_statement: string | null
           completeness_score: number | null
           created_at: string | null
@@ -113,9 +259,11 @@ export type Database = {
         }
         Insert: {
           accessibility_offerings?: string[] | null
+          advance_notice?: string | null
           avatar_url?: string | null
           average_rating?: number | null
           bio?: string | null
+          buffer_minutes?: number | null
           community_statement?: string | null
           completeness_score?: number | null
           created_at?: string | null
@@ -139,9 +287,11 @@ export type Database = {
         }
         Update: {
           accessibility_offerings?: string[] | null
+          advance_notice?: string | null
           avatar_url?: string | null
           average_rating?: number | null
           bio?: string | null
+          buffer_minutes?: number | null
           community_statement?: string | null
           completeness_score?: number | null
           created_at?: string | null
@@ -390,6 +540,51 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "mentor_profiles"
             referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      session_notes: {
+        Row: {
+          action_items: Json | null
+          booking_id: string
+          id: string
+          last_edited_at: string | null
+          last_edited_by: string | null
+          locked: boolean
+          notes_content: Json | null
+        }
+        Insert: {
+          action_items?: Json | null
+          booking_id: string
+          id?: string
+          last_edited_at?: string | null
+          last_edited_by?: string | null
+          locked?: boolean
+          notes_content?: Json | null
+        }
+        Update: {
+          action_items?: Json | null
+          booking_id?: string
+          id?: string
+          last_edited_at?: string | null
+          last_edited_by?: string | null
+          locked?: boolean
+          notes_content?: Json | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "session_notes_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: true
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "session_notes_last_edited_by_fkey"
+            columns: ["last_edited_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
         ]
       }
