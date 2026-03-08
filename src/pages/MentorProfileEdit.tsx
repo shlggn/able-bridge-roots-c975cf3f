@@ -93,9 +93,8 @@ export default function MentorProfileEdit() {
     )
   }
 
-  const disabilityTypes = Array.isArray((data as Record<string, unknown>)["disability_types"]) 
-    ? (data as Record<string, unknown>)["disability_types"] as string[] 
-    : []
+  // Unused for now but available for disability field
+  const _ = data
 
   return (
     <PageLayout>

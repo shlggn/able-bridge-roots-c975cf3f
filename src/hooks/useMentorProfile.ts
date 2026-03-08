@@ -146,9 +146,10 @@ export function useMentorProfile() {
       saveTimerRef.current = setTimeout(async () => {
         if (!user) return
         setSaving(true)
+        const updatePayload: Record<string, unknown> = { ...patch }
         const { error } = await supabase
           .from("mentor_profiles")
-          .update(patch as Record<string, unknown>)
+          .update(updatePayload)
           .eq("user_id", user.id)
         if (error) {
           setSaveStatus("error")
