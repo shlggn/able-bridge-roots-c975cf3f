@@ -9,6 +9,8 @@ interface Profile {
   full_name: string | null
   avatar_url: string | null
   onboarding_complete: boolean | null
+  disability_types: string[] | null
+  disability_visibility: string | null
 }
 
 interface AuthContextType {
