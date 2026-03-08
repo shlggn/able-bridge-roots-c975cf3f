@@ -277,6 +277,83 @@ export type Database = {
         }
         Relationships: []
       }
+      services: {
+        Row: {
+          async_turnaround_days: number | null
+          booking_count: number | null
+          cancellation_policy: string
+          created_at: string | null
+          custom_video_link: string | null
+          delivery_format: string
+          description: string
+          duration_minutes: number | null
+          id: string
+          is_active: boolean | null
+          is_draft: boolean | null
+          is_free: boolean
+          max_weekly_bookings: number | null
+          mentor_id: string
+          pre_booking_questions: Json | null
+          price_usd: number | null
+          title: string
+          type: string
+          updated_at: string | null
+          video_setup: string | null
+        }
+        Insert: {
+          async_turnaround_days?: number | null
+          booking_count?: number | null
+          cancellation_policy?: string
+          created_at?: string | null
+          custom_video_link?: string | null
+          delivery_format: string
+          description: string
+          duration_minutes?: number | null
+          id?: string
+          is_active?: boolean | null
+          is_draft?: boolean | null
+          is_free?: boolean
+          max_weekly_bookings?: number | null
+          mentor_id: string
+          pre_booking_questions?: Json | null
+          price_usd?: number | null
+          title: string
+          type: string
+          updated_at?: string | null
+          video_setup?: string | null
+        }
+        Update: {
+          async_turnaround_days?: number | null
+          booking_count?: number | null
+          cancellation_policy?: string
+          created_at?: string | null
+          custom_video_link?: string | null
+          delivery_format?: string
+          description?: string
+          duration_minutes?: number | null
+          id?: string
+          is_active?: boolean | null
+          is_draft?: boolean | null
+          is_free?: boolean
+          max_weekly_bookings?: number | null
+          mentor_id?: string
+          pre_booking_questions?: Json | null
+          price_usd?: number | null
+          title?: string
+          type?: string
+          updated_at?: string | null
+          video_setup?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "services_mentor_id_fkey"
+            columns: ["mentor_id"]
+            isOneToOne: false
+            referencedRelation: "mentor_profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
