@@ -102,6 +102,7 @@ export type Database = {
           mentorship_style: string | null
           response_time: string | null
           review_count: number | null
+          search_vector: unknown
           timezone: string | null
           total_sessions: number | null
           updated_at: string | null
@@ -127,6 +128,7 @@ export type Database = {
           mentorship_style?: string | null
           response_time?: string | null
           review_count?: number | null
+          search_vector?: unknown
           timezone?: string | null
           total_sessions?: number | null
           updated_at?: string | null
@@ -152,6 +154,7 @@ export type Database = {
           mentorship_style?: string | null
           response_time?: string | null
           review_count?: number | null
+          search_vector?: unknown
           timezone?: string | null
           total_sessions?: number | null
           updated_at?: string | null
@@ -277,6 +280,42 @@ export type Database = {
         }
         Relationships: []
       }
+      saved_mentors: {
+        Row: {
+          id: string
+          mentee_id: string
+          mentor_id: string
+          saved_at: string | null
+        }
+        Insert: {
+          id?: string
+          mentee_id: string
+          mentor_id: string
+          saved_at?: string | null
+        }
+        Update: {
+          id?: string
+          mentee_id?: string
+          mentor_id?: string
+          saved_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "saved_mentors_mentee_id_fkey"
+            columns: ["mentee_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "saved_mentors_mentor_id_fkey"
+            columns: ["mentor_id"]
+            isOneToOne: false
+            referencedRelation: "mentor_profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       services: {
         Row: {
           async_turnaround_days: number | null
@@ -359,7 +398,37 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      search_mentors: {
+        Args: {
+          page_limit?: number
+          page_offset?: number
+          search_query?: string
+          sort_by?: string
+        }
+        Returns: {
+          accessibility_offerings: string[]
+          avatar_url: string
+          average_rating: number
+          bio: string
+          community_statement: string
+          completeness_score: number
+          created_at: string
+          disability_types: string[]
+          disability_visibility: string
+          expertise_areas: string[]
+          full_name: string
+          headline: string
+          languages: string[]
+          location: string
+          response_time: string
+          review_count: number
+          timezone: string
+          total_sessions: number
+          user_id: string
+          username: string
+          verified: boolean
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never

@@ -17,6 +17,8 @@ import MentorProfileEdit from "./pages/MentorProfileEdit";
 import MentorProfilePage from "./pages/MentorProfile";
 import MentorServices from "./pages/MentorServices";
 import ServiceForm from "./pages/ServiceForm";
+import Discover from "./pages/Discover";
+import SavedMentors from "./pages/SavedMentors";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -43,6 +45,8 @@ const App = () => (
             <Route path="/mentor/services/new" element={<RequireAuth><ServiceForm /></RequireAuth>} />
             <Route path="/mentor/services/:id/edit" element={<RequireAuth><ServiceForm /></RequireAuth>} />
             <Route path="/mentor/:username" element={<MentorProfilePage />} />
+            <Route path="/discover" element={<RequireAuth><Discover /></RequireAuth>} />
+            <Route path="/discover/saved" element={<RequireAuth><SavedMentors /></RequireAuth>} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </AuthProvider>
