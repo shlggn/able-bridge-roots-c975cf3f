@@ -13,6 +13,8 @@ import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
 import VerifyEmail from "./pages/VerifyEmail";
 import Onboarding from "./pages/Onboarding";
+import MentorProfileEdit from "./pages/MentorProfileEdit";
+import MentorProfile from "./pages/MentorProfile";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -34,6 +36,8 @@ const App = () => (
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/verify-email" element={<VerifyEmail />} />
             <Route path="/onboarding" element={<RequireAuth><Onboarding /></RequireAuth>} />
+            <Route path="/mentor/profile/edit" element={<RequireAuth><MentorProfileEdit /></RequireAuth>} />
+            <Route path="/mentor/:username" element={<MentorProfile />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </AuthProvider>
