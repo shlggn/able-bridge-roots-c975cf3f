@@ -10,6 +10,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
 import { EmptyState } from "@/components/EmptyState"
 import { Skeleton } from "@/components/ui/skeleton"
 import { ServiceCards } from "@/components/mentor/ServiceCards"
+import { ReviewsTab } from "@/components/ReviewsTab"
 import {
   ArrowLeft, MapPin, Globe, Clock, CheckCircle2, Heart,
   ExternalLink, Briefcase, Shield, MessageSquare, Star, BookOpen,
@@ -309,11 +310,7 @@ export default function MentorProfile() {
           </TabsContent>
 
           <TabsContent value="reviews" className="mt-6">
-            <EmptyState
-              icon={Star}
-              heading="No reviews yet"
-              description={`Be the first to book with ${fullName}.`}
-            />
+            <ReviewsTab mentorId={mentor.user_id} mentorName={fullName} />
           </TabsContent>
         </Tabs>
 

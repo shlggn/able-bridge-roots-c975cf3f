@@ -1,8 +1,9 @@
 import * as React from "react"
 import { Link, useLocation } from "react-router-dom"
-import { Menu, X, LogOut } from "lucide-react"
+import { Menu, X, LogOut, MessageSquare } from "lucide-react"
 import { useAuth } from "@/contexts/AuthContext"
 import { Button } from "@/components/ui/button"
+import { NotificationBell } from "@/components/NotificationBell"
 
 function TopNav() {
   const [mobileOpen, setMobileOpen] = React.useState(false)
@@ -16,6 +17,7 @@ function TopNav() {
       { label: "Home", path: "/" },
       { label: "Discover", path: "/discover" },
       { label: "Sessions", path: "/sessions" },
+      { label: "Messages", path: "/messages" },
       { label: "Saved", path: "/discover/saved" },
       { label: "Billing", path: "/billing" },
     ]
@@ -70,6 +72,7 @@ function TopNav() {
         <div className="hidden md:flex items-center gap-2">
           {user ? (
             <>
+              <NotificationBell />
               <span className="text-sm text-muted-foreground">{profile?.full_name || user.email}</span>
               <Button variant="ghost" size="sm" onClick={signOut} aria-label="Sign out">
                 <LogOut className="h-4 w-4" />
