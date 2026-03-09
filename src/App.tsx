@@ -85,6 +85,8 @@ const App = () => (
             <Route path="/mentor/payouts" element={<RequireAuth><MentorPayouts /></RequireAuth>} />
             <Route path="/mentor/analytics" element={<RequireAuth><MentorAnalytics /></RequireAuth>} />
             <Route path="/mentor/discounts" element={<RequireAuth><MentorDiscounts /></RequireAuth>} />
+            <Route path="/mentor/dashboard" element={<RequireAuth><MentorDashboard /></RequireAuth>} />
+            <Route path="/mentor/mentees" element={<RequireAuth><MentorMentees /></RequireAuth>} />
             <Route path="/mentor/:username" element={<MentorProfilePage />} />
             <Route path="/discover" element={<RequireAuth><Discover /></RequireAuth>} />
             <Route path="/discover/saved" element={<RequireAuth><SavedMentors /></RequireAuth>} />
