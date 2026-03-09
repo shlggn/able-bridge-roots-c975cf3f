@@ -34,7 +34,41 @@ Deno.serve(async (req) => {
     return data.user.id;
   }
 
-  try {
+    // ── CLEAN UP PREVIOUS SEED DATA ──
+    const testEmails = ["mentee@test.com", "mentor@test.com", "mentor2@test.com", "mentor3@test.com", "mentee2@test.com", "admin@test.com"];
+    const { data: existingUsers } = await supabase.auth.admin.listUsers();
+    const existingTestUsers = existingUsers?.users?.filter((u: any) => testEmails.includes(u.email ?? "")) || [];
+    const existingIds = existingTestUsers.map((u: any) => u.id);
+    
+    if (existingIds.length > 0) {
+      // Delete dependent data first (cascades handle most, but clean up orphans)
+      await supabase.from("messages").delete().in("sender_id", existingIds);
+      await supabase.from("conversations").delete().or(existingIds.map(id => `mentee_id.eq.${id}`).join(","));
+      await supabase.from("reviews").delete().in("mentee_id", existingIds);
+      await supabase.from("bookings").delete().in("mentee_id", existingIds);
+      await supabase.from("saved_mentors").delete().in("mentee_id", existingIds);
+      await supabase.from("profile_views").delete().in("mentor_id", existingIds);
+      await supabase.from("discount_code_usage").delete().in("mentee_id", existingIds);
+      await supabase.from("discount_codes").delete().in("mentor_id", existingIds);
+      await supabase.from("service_packages").delete().in("mentor_id", existingIds);
+      await supabase.from("services").delete().in("mentor_id", existingIds);
+      await supabase.from("milestones").delete().in("goal_id", 
+        (await supabase.from("goals").select("id").in("mentee_id", existingIds)).data?.map((g: any) => g.id) || []
+      );
+      await supabase.from("goals").delete().in("mentee_id", existingIds);
+      await supabase.from("goal_checkins").delete().in("mentee_id", existingIds);
+      await supabase.from("notifications").delete().in("user_id", existingIds);
+      await supabase.from("accessibility_settings").delete().in("user_id", existingIds);
+      await supabase.from("onboarding_responses").delete().in("user_id", existingIds);
+      await supabase.from("user_roles").delete().in("user_id", existingIds);
+      await supabase.from("mentor_profiles").delete().in("user_id", existingIds);
+      // Delete users last
+      for (const id of existingIds) {
+        await supabase.auth.admin.deleteUser(id);
+      }
+      results.push(`Cleaned up ${existingIds.length} existing test users`);
+    }
+
     // ── CREATE USERS ──
     const menteeId = await createUser("mentee@test.com", "Test1234!", "Sarah Thompson");
     results.push(`Mentee: ${menteeId}`);
