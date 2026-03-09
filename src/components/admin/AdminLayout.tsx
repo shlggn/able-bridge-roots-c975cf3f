@@ -1,5 +1,5 @@
 import * as React from "react"
-import { Link, useLocation, Outlet } from "react-router-dom"
+import { Link, useLocation, useNavigate, Outlet } from "react-router-dom"
 import { useAuth } from "@/contexts/AuthContext"
 import { useAdmin } from "@/hooks/useAdmin"
 import { supabase } from "@/integrations/supabase/client"
