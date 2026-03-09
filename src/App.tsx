@@ -105,18 +105,20 @@ const App = () => (
             <Route path="/goals/:goalId" element={<RequireAuth><GoalDetail /></RequireAuth>} />
             <Route path="/goals/checkin" element={<GoalCheckin />} />
             <Route path="/progress" element={<RequireAuth><ProgressPage /></RequireAuth>} />
-            {/* Admin routes */}
+            {/* Admin routes — completely isolated layout */}
             <Route path="/admin/*" element={<AdminLayout />}>
               <Route index element={<AdminDashboard />} />
               <Route path="users" element={<AdminUsers />} />
               <Route path="mentors" element={<AdminMentors />} />
               <Route path="sessions" element={<AdminSessions />} />
               <Route path="transactions" element={<AdminTransactions />} />
+              <Route path="refunds" element={<AdminRefunds />} />
               <Route path="moderation" element={<AdminModeration />} />
               <Route path="settings" element={<AdminSettings />} />
               <Route path="audit-log" element={<AdminAuditLog />} />
               <Route path="announcements" element={<AdminAnnouncements />} />
             </Route>
+            <Route path="/403" element={<Forbidden />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </AuthProvider>
