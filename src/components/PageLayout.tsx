@@ -16,6 +16,25 @@ function TopNav() {
   const isMentor = profile?.role === "mentor" || profile?.role === "both"
 
   const navLinks = React.useMemo(() => {
+    if (isMentor) {
+      const links = [
+        { label: "Dashboard", path: "/mentor/dashboard" },
+        { label: "Sessions", path: "/sessions" },
+        { label: "Messages", path: "/messages" },
+        { label: "My Mentees", path: "/mentor/mentees" },
+        { label: "My Services", path: "/mentor/services" },
+        { label: "Availability", path: "/mentor/availability" },
+        { label: "Schedule", path: "/mentor/schedule" },
+        { label: "Payouts", path: "/mentor/payouts" },
+        { label: "Billing", path: "/billing" },
+      ]
+      if (analyticsEnabled) {
+        links.push({ label: "Analytics", path: "/mentor/analytics" })
+      }
+      return links
+    }
+
+    // Mentee nav
     const links = [
       { label: "Home", path: "/" },
       { label: "Discover", path: "/discover" },
@@ -24,22 +43,11 @@ function TopNav() {
       { label: "Saved", path: "/discover/saved" },
       { label: "Billing", path: "/billing" },
     ]
-    if (goalsEnabled && !isMentor) {
+    if (goalsEnabled) {
       links.push(
         { label: "Goals", path: "/goals" },
         { label: "Progress", path: "/progress" },
       )
-    }
-    if (isMentor) {
-      links.push(
-        { label: "My Services", path: "/mentor/services" },
-        { label: "Availability", path: "/mentor/availability" },
-        { label: "Schedule", path: "/mentor/schedule" },
-        { label: "Payouts", path: "/mentor/payouts" },
-      )
-      if (analyticsEnabled) {
-        links.push({ label: "Analytics", path: "/mentor/analytics" })
-      }
     }
     return links
   }, [isMentor, goalsEnabled, analyticsEnabled])
