@@ -18,7 +18,20 @@ function TopNav() {
 
   const isMentor = profile?.role === "mentor" || profile?.role === "both"
 
+  // Redirect admins to admin panel if they land on regular pages
+  React.useEffect(() => {
+    if (isAdmin && user && !location.pathname.startsWith("/admin") && !location.pathname.startsWith("/mentor/") && location.pathname !== "/") {
+      navigate("/admin", { replace: true })
+    }
+  }, [isAdmin, user, location.pathname, navigate])
+
   const navLinks = React.useMemo(() => {
+    if (isAdmin) {
+      return [
+        { label: "Admin Panel", path: "/admin" },
+      ]
+    }
+
     if (isMentor) {
       const links = [
         { label: "Dashboard", path: "/mentor/dashboard" },
@@ -53,7 +66,7 @@ function TopNav() {
       )
     }
     return links
-  }, [isMentor, goalsEnabled, analyticsEnabled])
+  }, [isAdmin, isMentor, goalsEnabled, analyticsEnabled])
 
   React.useEffect(() => {
     setMobileOpen(false)
