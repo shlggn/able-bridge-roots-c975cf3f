@@ -67,6 +67,10 @@ const App = () => (
             <Route path="/billing" element={<RequireAuth><Billing /></RequireAuth>} />
             <Route path="/booking/success" element={<RequireAuth><BookingSuccess /></RequireAuth>} />
             <Route path="/booking/cancelled" element={<BookingCancelled />} />
+            <Route path="/messages" element={<RequireAuth><Messages /></RequireAuth>} />
+            <Route path="/session/:bookingId/room" element={<RequireAuth><VideoRoom /></RequireAuth>} />
+            <Route path="/sessions/:bookingId/review" element={<RequireAuth><ReviewSession /></RequireAuth>} />
+            <Route path="/notifications" element={<RequireAuth><Notifications /></RequireAuth>} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </AuthProvider>

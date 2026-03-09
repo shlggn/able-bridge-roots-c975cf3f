@@ -72,6 +72,7 @@ function TopNav() {
         <div className="hidden md:flex items-center gap-2">
           {user ? (
             <>
+              <NotificationBell />
               <span className="text-sm text-muted-foreground">{profile?.full_name || user.email}</span>
               <Button variant="ghost" size="sm" onClick={signOut} aria-label="Sign out">
                 <LogOut className="h-4 w-4" />
