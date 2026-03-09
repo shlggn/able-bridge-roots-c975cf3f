@@ -167,6 +167,8 @@ function TopNav() {
           </div>
         </SheetContent>
       </Sheet>
+    </header>
+  )
 }
 
 function Footer() {
