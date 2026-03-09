@@ -1,5 +1,5 @@
 import * as React from "react"
-import { Link, useLocation, Outlet } from "react-router-dom"
+import { Link, useLocation, useNavigate, Outlet } from "react-router-dom"
 import { useAuth } from "@/contexts/AuthContext"
 import { useAdmin } from "@/hooks/useAdmin"
 import { supabase } from "@/integrations/supabase/client"
@@ -133,30 +133,30 @@ export function AdminLayout() {
   const { user, profile, signOut } = useAuth()
   const { isAdmin, loading } = useAdmin()
   const location = useLocation()
+  const navigate = useNavigate()
   const [sidebarOpen, setSidebarOpen] = React.useState(false)
   const badges = useAdminBadges()
 
   React.useEffect(() => { setSidebarOpen(false) }, [location.pathname])
 
-  if (loading) {
+  // Redirect unauthenticated users to login
+  React.useEffect(() => {
+    if (!loading && !user) {
+      navigate("/login", { replace: true })
+    }
+  }, [loading, user, navigate])
+
+  // Redirect non-admin users to 403
+  React.useEffect(() => {
+    if (!loading && user && !isAdmin) {
+      navigate("/403", { replace: true })
+    }
+  }, [loading, user, isAdmin, navigate])
+
+  if (loading || !user || !isAdmin) {
     return (
       <div className="flex min-h-screen items-center justify-center" style={{ background: "#F3F4F6" }}>
         <Loader2 className="h-8 w-8 animate-spin text-indigo-600" />
-      </div>
-    )
-  }
-
-  if (!user || !isAdmin) {
-    return (
-      <div className="flex min-h-screen items-center justify-center" style={{ background: "#F3F4F6" }}>
-        <div className="text-center space-y-4 max-w-md">
-          <ShieldX className="h-16 w-16 text-red-500 mx-auto" />
-          <h1 className="text-2xl font-bold text-gray-900">Access Restricted</h1>
-          <p className="text-gray-500">This area is for AbleBridge staff only.</p>
-          <Link to="/" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors">
-            ← Go to home page
-          </Link>
-        </div>
       </div>
     )
   }
