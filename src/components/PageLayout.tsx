@@ -37,9 +37,12 @@ function TopNav() {
         { label: "Schedule", path: "/mentor/schedule" },
         { label: "Payouts", path: "/mentor/payouts" },
       )
+      if (analyticsEnabled) {
+        links.push({ label: "Analytics", path: "/mentor/analytics" })
+      }
     }
     return links
-  }, [isMentor, goalsEnabled])
+  }, [isMentor, goalsEnabled, analyticsEnabled])
 
   React.useEffect(() => {
     setMobileOpen(false)
