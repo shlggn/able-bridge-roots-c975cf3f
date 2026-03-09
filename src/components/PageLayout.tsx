@@ -1,9 +1,10 @@
 import * as React from "react"
 import { Link, useLocation, useNavigate } from "react-router-dom"
-import { Menu, X, LogOut, MessageSquare, Shield } from "lucide-react"
+import { Menu, LogOut } from "lucide-react"
 import { useAuth } from "@/contexts/AuthContext"
 import { useFeatureFlag } from "@/hooks/useFeatureFlag"
 import { useAdmin } from "@/hooks/useAdmin"
+import { Sheet, SheetContent } from "@/components/ui/sheet"
 import { Button } from "@/components/ui/button"
 import { NotificationBell } from "@/components/NotificationBell"
 
