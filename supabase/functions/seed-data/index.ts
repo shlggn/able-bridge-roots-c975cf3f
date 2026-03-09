@@ -34,6 +34,7 @@ Deno.serve(async (req) => {
     return data.user.id;
   }
 
+  try {
     // ── CLEAN UP PREVIOUS SEED DATA ──
     const testEmails = ["mentee@test.com", "mentor@test.com", "mentor2@test.com", "mentor3@test.com", "mentee2@test.com", "admin@test.com"];
     const { data: existingUsers } = await supabase.auth.admin.listUsers();
