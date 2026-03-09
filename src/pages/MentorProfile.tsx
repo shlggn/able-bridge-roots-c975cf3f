@@ -10,6 +10,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
 import { EmptyState } from "@/components/EmptyState"
 import { Skeleton } from "@/components/ui/skeleton"
 import { ServiceCards } from "@/components/mentor/ServiceCards"
+import { ReviewsTab } from "@/components/ReviewsTab"
 import {
   ArrowLeft, MapPin, Globe, Clock, CheckCircle2, Heart,
   ExternalLink, Briefcase, Shield, MessageSquare, Star, BookOpen,
