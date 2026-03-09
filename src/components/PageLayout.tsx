@@ -1,15 +1,18 @@
 import * as React from "react"
-import { Link, useLocation } from "react-router-dom"
-import { Menu, X, LogOut, MessageSquare } from "lucide-react"
+import { Link, useLocation, useNavigate } from "react-router-dom"
+import { Menu, X, LogOut, MessageSquare, Shield } from "lucide-react"
 import { useAuth } from "@/contexts/AuthContext"
 import { useFeatureFlag } from "@/hooks/useFeatureFlag"
+import { useAdmin } from "@/hooks/useAdmin"
 import { Button } from "@/components/ui/button"
 import { NotificationBell } from "@/components/NotificationBell"
 
 function TopNav() {
   const [mobileOpen, setMobileOpen] = React.useState(false)
   const location = useLocation()
+  const navigate = useNavigate()
   const { user, profile, signOut } = useAuth()
+  const { isAdmin } = useAdmin()
   const goalsEnabled = useFeatureFlag("feature_goals")
   const analyticsEnabled = useFeatureFlag("feature_mentor_analytics")
 
