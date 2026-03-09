@@ -89,12 +89,17 @@ const ableBridge = [
 ]
 
 export default function Index() {
-  const { authenticated, loading } = useAuthRedirect()
+  const { user, loading } = useAuthRedirect()
   const featuredMentors = useFeaturedMentors()
   const carouselRef = React.useRef<HTMLDivElement>(null)
 
-  if (loading || authenticated) {
+  if (loading) {
     return <div className="flex min-h-screen items-center justify-center"><span className="text-muted-foreground">Loading…</span></div>
+  }
+
+  // Logged-in mentees see their home page
+  if (user) {
+    return <MenteeHome />
   }
 
   const scrollCarousel = (dir: number) => {
