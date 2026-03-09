@@ -310,11 +310,7 @@ export default function MentorProfile() {
           </TabsContent>
 
           <TabsContent value="reviews" className="mt-6">
-            <EmptyState
-              icon={Star}
-              heading="No reviews yet"
-              description={`Be the first to book with ${fullName}.`}
-            />
+            <ReviewsTab mentorId={mentor.user_id} mentorName={fullName} />
           </TabsContent>
         </Tabs>
 
