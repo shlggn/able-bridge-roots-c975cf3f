@@ -52,6 +52,8 @@ import AdminModeration from "./pages/admin/AdminModeration";
 import AdminSettings from "./pages/admin/AdminSettings";
 import AdminAuditLog from "./pages/admin/AdminAuditLog";
 import AdminAnnouncements from "./pages/admin/AdminAnnouncements";
+import AdminRefunds from "./pages/admin/AdminRefunds";
+import Forbidden from "./pages/Forbidden";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
