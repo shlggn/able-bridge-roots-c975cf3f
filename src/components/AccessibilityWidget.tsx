@@ -360,13 +360,13 @@ function ToggleRow({
         aria-checked={checked}
         aria-describedby={description ? descId : undefined}
         onClick={() => onChange(!checked)}
-        className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors min-h-[44px] min-w-[44px] items-center ${
-          checked ? "bg-primary" : "bg-muted"
+        className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 transition-colors min-h-[44px] min-w-[44px] items-center ${
+          checked ? "bg-primary border-primary" : "bg-muted-foreground/20 border-muted-foreground/40"
         }`}
       >
         <span
-          className={`block h-5 w-5 rounded-full bg-background shadow-sm transition-transform ${
-            checked ? "translate-x-5" : "translate-x-0.5"
+          className={`block h-5 w-5 rounded-full shadow-md transition-transform ${
+            checked ? "translate-x-[22px] bg-primary-foreground" : "translate-x-0.5 bg-foreground/70"
           }`}
         />
       </button>
