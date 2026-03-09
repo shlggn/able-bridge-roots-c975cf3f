@@ -121,8 +121,8 @@ function TopNav() {
 
       {mobileOpen && (
         <>
-          <div className="fixed inset-0 z-50 bg-foreground/40" onClick={() => setMobileOpen(false)} aria-hidden="true" />
-          <div className="fixed inset-y-0 right-0 z-50 w-72 border-l shadow-xl p-5" style={{ backgroundColor: 'hsl(var(--card))' }} role="dialog" aria-label="Mobile navigation">
+          <div className="fixed inset-0 z-40 bg-foreground/50" onClick={() => setMobileOpen(false)} aria-hidden="true" />
+          <div className="fixed inset-y-0 right-0 z-50 w-72 border-l shadow-xl p-5 bg-background" style={{ backgroundColor: "hsl(var(--background))" }} role="dialog" aria-label="Mobile navigation">
             <div className="flex justify-end mb-6">
               <button
                 onClick={() => setMobileOpen(false)}
