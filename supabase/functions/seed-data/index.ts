@@ -146,10 +146,10 @@ Deno.serve(async (req) => {
         total_sessions: 47,
         average_rating: 4.8,
         review_count: 23,
-        work_experience: JSON.stringify([
+        work_experience: [
           { title: "Senior Software Engineer", company: "Tech Corp", startYear: "2020", current: true },
           { title: "Software Engineer", company: "StartupXYZ", startYear: "2016", endYear: "2020" },
-        ]),
+        ],
       },
       {
         user_id: mentor2Id,
