@@ -31,6 +31,9 @@ import Messages from "./pages/Messages";
 import VideoRoom from "./pages/VideoRoom";
 import ReviewSession from "./pages/ReviewSession";
 import Notifications from "./pages/Notifications";
+import Accessibility from "./pages/Accessibility";
+import Privacy from "./pages/Privacy";
+import Terms from "./pages/Terms";
 import { AdminLayout } from "./components/admin/AdminLayout";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import AdminUsers from "./pages/admin/AdminUsers";
@@ -61,6 +64,9 @@ const App = () => (
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/verify-email" element={<VerifyEmail />} />
+            <Route path="/accessibility" element={<Accessibility />} />
+            <Route path="/privacy" element={<Privacy />} />
+            <Route path="/terms" element={<Terms />} />
             <Route path="/onboarding" element={<RequireAuth><Onboarding /></RequireAuth>} />
             <Route path="/mentor/profile/edit" element={<RequireAuth><MentorProfileEdit /></RequireAuth>} />
             <Route path="/mentor/services" element={<RequireAuth><MentorServices /></RequireAuth>} />
