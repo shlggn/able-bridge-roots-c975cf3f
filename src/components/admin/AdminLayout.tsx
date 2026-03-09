@@ -146,17 +146,22 @@ export function AdminLayout() {
     )
   }
 
-  if (!user || !isAdmin) {
+  if (!user) {
+    // Not authenticated — redirect to login instead of showing error
+    window.location.href = "/login"
     return (
       <div className="flex min-h-screen items-center justify-center" style={{ background: "#F3F4F6" }}>
-        <div className="text-center space-y-4 max-w-md">
-          <ShieldX className="h-16 w-16 text-red-500 mx-auto" />
-          <h1 className="text-2xl font-bold text-gray-900">Access Restricted</h1>
-          <p className="text-gray-500">This area is for AbleBridge staff only.</p>
-          <Link to="/" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors">
-            ← Go to home page
-          </Link>
-        </div>
+        <Loader2 className="h-8 w-8 animate-spin text-indigo-600" />
+      </div>
+    )
+  }
+
+  if (!isAdmin) {
+    // Authenticated but not admin — redirect to 403
+    window.location.href = "/403"
+    return (
+      <div className="flex min-h-screen items-center justify-center" style={{ background: "#F3F4F6" }}>
+        <Loader2 className="h-8 w-8 animate-spin text-indigo-600" />
       </div>
     )
   }

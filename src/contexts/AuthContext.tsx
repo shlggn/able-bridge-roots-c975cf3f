@@ -123,13 +123,21 @@ export function RedirectIfAuth({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate()
 
   React.useEffect(() => {
-    if (!loading && user) {
-      if (profile && !profile.onboarding_complete) {
+    if (!loading && user && profile) {
+      if (!profile.onboarding_complete) {
         navigate("/onboarding", { replace: true })
-      } else if (profile?.role === "mentor" || profile?.role === "both") {
-        navigate("/", { replace: true })
       } else {
-        navigate("/", { replace: true })
+        // Check if user has admin role and redirect accordingly
+        supabase.from("user_roles").select("role").eq("user_id", user.id).eq("role", "admin").maybeSingle()
+          .then(({ data }) => {
+            if (data) {
+              navigate("/admin", { replace: true })
+            } else if (profile.role === "mentor" || profile.role === "both") {
+              navigate("/mentor/dashboard", { replace: true })
+            } else {
+              navigate("/", { replace: true })
+            }
+          })
       }
     }
   }, [user, profile, loading, navigate])
