@@ -17,6 +17,7 @@ function TopNav() {
       { label: "Home", path: "/" },
       { label: "Discover", path: "/discover" },
       { label: "Sessions", path: "/sessions" },
+      { label: "Messages", path: "/messages" },
       { label: "Saved", path: "/discover/saved" },
       { label: "Billing", path: "/billing" },
     ]
