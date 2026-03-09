@@ -133,32 +133,27 @@ export function AdminLayout() {
   const { user, profile, signOut } = useAuth()
   const { isAdmin, loading } = useAdmin()
   const location = useLocation()
+  const navigate = useNavigate()
   const [sidebarOpen, setSidebarOpen] = React.useState(false)
   const badges = useAdminBadges()
 
   React.useEffect(() => { setSidebarOpen(false) }, [location.pathname])
 
-  if (loading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center" style={{ background: "#F3F4F6" }}>
-        <Loader2 className="h-8 w-8 animate-spin text-indigo-600" />
-      </div>
-    )
-  }
+  // Redirect unauthenticated users to login
+  React.useEffect(() => {
+    if (!loading && !user) {
+      navigate("/login", { replace: true })
+    }
+  }, [loading, user, navigate])
 
-  if (!user) {
-    // Not authenticated — redirect to login instead of showing error
-    window.location.href = "/login"
-    return (
-      <div className="flex min-h-screen items-center justify-center" style={{ background: "#F3F4F6" }}>
-        <Loader2 className="h-8 w-8 animate-spin text-indigo-600" />
-      </div>
-    )
-  }
+  // Redirect non-admin users to 403
+  React.useEffect(() => {
+    if (!loading && user && !isAdmin) {
+      navigate("/403", { replace: true })
+    }
+  }, [loading, user, isAdmin, navigate])
 
-  if (!isAdmin) {
-    // Authenticated but not admin — redirect to 403
-    window.location.href = "/403"
+  if (loading || !user || !isAdmin) {
     return (
       <div className="flex min-h-screen items-center justify-center" style={{ background: "#F3F4F6" }}>
         <Loader2 className="h-8 w-8 animate-spin text-indigo-600" />
