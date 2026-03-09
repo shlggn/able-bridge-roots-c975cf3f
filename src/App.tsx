@@ -27,6 +27,10 @@ import SessionNotes from "./pages/SessionNotes";
 import Billing from "./pages/Billing";
 import BookingSuccess from "./pages/BookingSuccess";
 import BookingCancelled from "./pages/BookingCancelled";
+import Messages from "./pages/Messages";
+import VideoRoom from "./pages/VideoRoom";
+import ReviewSession from "./pages/ReviewSession";
+import Notifications from "./pages/Notifications";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
