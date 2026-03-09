@@ -147,6 +147,8 @@ export type Database = {
           cancelled_by: string | null
           completed_at: string | null
           created_at: string | null
+          discount_amount_usd: number | null
+          discount_code_id: string | null
           duration_minutes: number | null
           ics_uid: string | null
           id: string
@@ -154,6 +156,7 @@ export type Database = {
           mentee_id: string
           mentee_timezone: string | null
           mentor_id: string
+          package_credit_id: string | null
           payment_status: string
           pre_booking_answers: Json | null
           scheduled_at: string | null
@@ -172,6 +175,8 @@ export type Database = {
           cancelled_by?: string | null
           completed_at?: string | null
           created_at?: string | null
+          discount_amount_usd?: number | null
+          discount_code_id?: string | null
           duration_minutes?: number | null
           ics_uid?: string | null
           id?: string
@@ -179,6 +184,7 @@ export type Database = {
           mentee_id: string
           mentee_timezone?: string | null
           mentor_id: string
+          package_credit_id?: string | null
           payment_status?: string
           pre_booking_answers?: Json | null
           scheduled_at?: string | null
@@ -197,6 +203,8 @@ export type Database = {
           cancelled_by?: string | null
           completed_at?: string | null
           created_at?: string | null
+          discount_amount_usd?: number | null
+          discount_code_id?: string | null
           duration_minutes?: number | null
           ics_uid?: string | null
           id?: string
@@ -204,6 +212,7 @@ export type Database = {
           mentee_id?: string
           mentee_timezone?: string | null
           mentor_id?: string
+          package_credit_id?: string | null
           payment_status?: string
           pre_booking_answers?: Json | null
           scheduled_at?: string | null
@@ -212,6 +221,13 @@ export type Database = {
           video_room_url?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "bookings_discount_code_id_fkey"
+            columns: ["discount_code_id"]
+            isOneToOne: false
+            referencedRelation: "discount_codes"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "bookings_mentee_id_fkey"
             columns: ["mentee_id"]
@@ -225,6 +241,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "mentor_profiles"
             referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "bookings_package_credit_id_fkey"
+            columns: ["package_credit_id"]
+            isOneToOne: false
+            referencedRelation: "package_credits"
+            referencedColumns: ["id"]
           },
           {
             foreignKeyName: "bookings_service_id_fkey"
@@ -277,6 +300,115 @@ export type Database = {
             columns: ["mentor_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      discount_code_usage: {
+        Row: {
+          booking_id: string | null
+          code_id: string
+          discount_usd: number | null
+          id: string
+          mentee_id: string
+          used_at: string | null
+        }
+        Insert: {
+          booking_id?: string | null
+          code_id: string
+          discount_usd?: number | null
+          id?: string
+          mentee_id: string
+          used_at?: string | null
+        }
+        Update: {
+          booking_id?: string | null
+          code_id?: string
+          discount_usd?: number | null
+          id?: string
+          mentee_id?: string
+          used_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "discount_code_usage_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "discount_code_usage_code_id_fkey"
+            columns: ["code_id"]
+            isOneToOne: false
+            referencedRelation: "discount_codes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "discount_code_usage_mentee_id_fkey"
+            columns: ["mentee_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      discount_codes: {
+        Row: {
+          code: string
+          created_at: string | null
+          discount_type: string
+          discount_value: number
+          expires_at: string | null
+          id: string
+          is_active: boolean | null
+          max_uses: number | null
+          mentor_id: string
+          per_mentee_limit: number | null
+          service_id: string | null
+          uses_count: number | null
+        }
+        Insert: {
+          code: string
+          created_at?: string | null
+          discount_type: string
+          discount_value: number
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          max_uses?: number | null
+          mentor_id: string
+          per_mentee_limit?: number | null
+          service_id?: string | null
+          uses_count?: number | null
+        }
+        Update: {
+          code?: string
+          created_at?: string | null
+          discount_type?: string
+          discount_value?: number
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          max_uses?: number | null
+          mentor_id?: string
+          per_mentee_limit?: number | null
+          service_id?: string | null
+          uses_count?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "discount_codes_mentor_id_fkey"
+            columns: ["mentor_id"]
+            isOneToOne: false
+            referencedRelation: "mentor_profiles"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "discount_codes_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: false
+            referencedRelation: "services"
             referencedColumns: ["id"]
           },
         ]
@@ -753,6 +885,84 @@ export type Database = {
           },
         ]
       }
+      package_credits: {
+        Row: {
+          created_at: string | null
+          credits_remaining: number
+          credits_total: number
+          expires_at: string | null
+          id: string
+          is_expired: boolean | null
+          mentee_id: string
+          mentor_id: string
+          package_id: string
+          service_id: string
+          transaction_id: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          credits_remaining: number
+          credits_total: number
+          expires_at?: string | null
+          id?: string
+          is_expired?: boolean | null
+          mentee_id: string
+          mentor_id: string
+          package_id: string
+          service_id: string
+          transaction_id?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          credits_remaining?: number
+          credits_total?: number
+          expires_at?: string | null
+          id?: string
+          is_expired?: boolean | null
+          mentee_id?: string
+          mentor_id?: string
+          package_id?: string
+          service_id?: string
+          transaction_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "package_credits_mentee_id_fkey"
+            columns: ["mentee_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "package_credits_mentor_id_fkey"
+            columns: ["mentor_id"]
+            isOneToOne: false
+            referencedRelation: "mentor_profiles"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "package_credits_package_id_fkey"
+            columns: ["package_id"]
+            isOneToOne: false
+            referencedRelation: "service_packages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "package_credits_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: false
+            referencedRelation: "services"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "package_credits_transaction_id_fkey"
+            columns: ["transaction_id"]
+            isOneToOne: false
+            referencedRelation: "transactions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       platform_settings: {
         Row: {
           description: string | null
@@ -776,6 +986,42 @@ export type Database = {
           value?: Json
         }
         Relationships: []
+      }
+      profile_views: {
+        Row: {
+          id: string
+          mentor_id: string
+          viewed_at: string | null
+          viewer_id: string | null
+        }
+        Insert: {
+          id?: string
+          mentor_id: string
+          viewed_at?: string | null
+          viewer_id?: string | null
+        }
+        Update: {
+          id?: string
+          mentor_id?: string
+          viewed_at?: string | null
+          viewer_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profile_views_mentor_id_fkey"
+            columns: ["mentor_id"]
+            isOneToOne: false
+            referencedRelation: "mentor_profiles"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "profile_views_viewer_id_fkey"
+            columns: ["viewer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       profiles: {
         Row: {
@@ -1044,6 +1290,63 @@ export type Database = {
           },
         ]
       }
+      service_packages: {
+        Row: {
+          booking_count: number | null
+          created_at: string | null
+          description: string | null
+          expiry_months: number | null
+          id: string
+          is_active: boolean | null
+          mentor_id: string
+          package_price_usd: number
+          service_id: string
+          session_count: number
+          title: string
+        }
+        Insert: {
+          booking_count?: number | null
+          created_at?: string | null
+          description?: string | null
+          expiry_months?: number | null
+          id?: string
+          is_active?: boolean | null
+          mentor_id: string
+          package_price_usd: number
+          service_id: string
+          session_count: number
+          title: string
+        }
+        Update: {
+          booking_count?: number | null
+          created_at?: string | null
+          description?: string | null
+          expiry_months?: number | null
+          id?: string
+          is_active?: boolean | null
+          mentor_id?: string
+          package_price_usd?: number
+          service_id?: string
+          session_count?: number
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "service_packages_mentor_id_fkey"
+            columns: ["mentor_id"]
+            isOneToOne: false
+            referencedRelation: "mentor_profiles"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "service_packages_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: false
+            referencedRelation: "services"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       services: {
         Row: {
           async_turnaround_days: number | null
@@ -1177,6 +1480,7 @@ export type Database = {
           amount_usd: number | null
           booking_id: string | null
           created_at: string | null
+          discount_code_id: string | null
           id: string
           mentor_payout_released_at: string | null
           mentor_payout_usd: number | null
@@ -1191,6 +1495,7 @@ export type Database = {
           amount_usd?: number | null
           booking_id?: string | null
           created_at?: string | null
+          discount_code_id?: string | null
           id?: string
           mentor_payout_released_at?: string | null
           mentor_payout_usd?: number | null
@@ -1205,6 +1510,7 @@ export type Database = {
           amount_usd?: number | null
           booking_id?: string | null
           created_at?: string | null
+          discount_code_id?: string | null
           id?: string
           mentor_payout_released_at?: string | null
           mentor_payout_usd?: number | null
@@ -1221,6 +1527,13 @@ export type Database = {
             columns: ["booking_id"]
             isOneToOne: false
             referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transactions_discount_code_id_fkey"
+            columns: ["discount_code_id"]
+            isOneToOne: false
+            referencedRelation: "discount_codes"
             referencedColumns: ["id"]
           },
         ]

@@ -86,6 +86,15 @@ export default function MentorProfile() {
         .order("display_order")
       setLinks((el || []) as LinkType[])
       setLoading(false)
+
+      // Track profile view (deduplicated server-side by RLS)
+      if (mp.user_id) {
+        const viewerId = (await supabase.auth.getUser()).data.user?.id || null
+        await supabase.from("profile_views").insert({
+          mentor_id: mp.user_id,
+          viewer_id: viewerId,
+        })
+      }
     }
     load()
   }, [username])
