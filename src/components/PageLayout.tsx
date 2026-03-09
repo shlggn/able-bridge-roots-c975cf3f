@@ -2,6 +2,7 @@ import * as React from "react"
 import { Link, useLocation } from "react-router-dom"
 import { Menu, X, LogOut, MessageSquare } from "lucide-react"
 import { useAuth } from "@/contexts/AuthContext"
+import { useFeatureFlag } from "@/hooks/useFeatureFlag"
 import { Button } from "@/components/ui/button"
 import { NotificationBell } from "@/components/NotificationBell"
 
@@ -9,6 +10,7 @@ function TopNav() {
   const [mobileOpen, setMobileOpen] = React.useState(false)
   const location = useLocation()
   const { user, profile, signOut } = useAuth()
+  const goalsEnabled = useFeatureFlag("feature_goals")
 
   const isMentor = profile?.role === "mentor" || profile?.role === "both"
 
@@ -21,6 +23,12 @@ function TopNav() {
       { label: "Saved", path: "/discover/saved" },
       { label: "Billing", path: "/billing" },
     ]
+    if (goalsEnabled && !isMentor) {
+      links.push(
+        { label: "Goals", path: "/goals" },
+        { label: "Progress", path: "/progress" },
+      )
+    }
     if (isMentor) {
       links.push(
         { label: "My Services", path: "/mentor/services" },
@@ -30,7 +38,7 @@ function TopNav() {
       )
     }
     return links
-  }, [isMentor])
+  }, [isMentor, goalsEnabled])
 
   React.useEffect(() => {
     setMobileOpen(false)

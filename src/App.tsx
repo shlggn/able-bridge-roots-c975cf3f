@@ -34,6 +34,10 @@ import Notifications from "./pages/Notifications";
 import Accessibility from "./pages/Accessibility";
 import Privacy from "./pages/Privacy";
 import Terms from "./pages/Terms";
+import Goals from "./pages/Goals";
+import GoalDetail from "./pages/GoalDetail";
+import GoalCheckin from "./pages/GoalCheckin";
+import ProgressPage from "./pages/Progress";
 import { AdminLayout } from "./components/admin/AdminLayout";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import AdminUsers from "./pages/admin/AdminUsers";
@@ -87,6 +91,10 @@ const App = () => (
             <Route path="/session/:bookingId/room" element={<RequireAuth><VideoRoom /></RequireAuth>} />
             <Route path="/sessions/:bookingId/review" element={<RequireAuth><ReviewSession /></RequireAuth>} />
             <Route path="/notifications" element={<RequireAuth><Notifications /></RequireAuth>} />
+            <Route path="/goals" element={<RequireAuth><Goals /></RequireAuth>} />
+            <Route path="/goals/:goalId" element={<RequireAuth><GoalDetail /></RequireAuth>} />
+            <Route path="/goals/checkin" element={<GoalCheckin />} />
+            <Route path="/progress" element={<RequireAuth><ProgressPage /></RequireAuth>} />
             {/* Admin routes */}
             <Route path="/admin/*" element={<AdminLayout />}>
               <Route index element={<AdminDashboard />} />
