@@ -316,6 +316,85 @@ export type Database = {
           },
         ]
       }
+      goal_checkins: {
+        Row: {
+          created_at: string
+          id: string
+          mentee_id: string
+          status: string
+          token: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          mentee_id: string
+          status: string
+          token?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          mentee_id?: string
+          status?: string
+          token?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "goal_checkins_mentee_id_fkey"
+            columns: ["mentee_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      goals: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          id: string
+          is_shared_with_mentors: boolean
+          mentee_id: string
+          status: string
+          target_date: string | null
+          template_used: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          id?: string
+          is_shared_with_mentors?: boolean
+          mentee_id: string
+          status?: string
+          target_date?: string | null
+          template_used?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          id?: string
+          is_shared_with_mentors?: boolean
+          mentee_id?: string
+          status?: string
+          target_date?: string | null
+          template_used?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "goals_mentee_id_fkey"
+            columns: ["mentee_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       mentor_profiles: {
         Row: {
           accessibility_offerings: string[] | null
@@ -468,6 +547,60 @@ export type Database = {
           {
             foreignKeyName: "messages_sender_id_fkey"
             columns: ["sender_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      milestones: {
+        Row: {
+          completed_at: string | null
+          due_date: string | null
+          goal_id: string
+          id: string
+          is_complete: boolean
+          linked_service_type: string | null
+          mentor_comment: string | null
+          mentor_id: string | null
+          sort_order: number
+          title: string
+        }
+        Insert: {
+          completed_at?: string | null
+          due_date?: string | null
+          goal_id: string
+          id?: string
+          is_complete?: boolean
+          linked_service_type?: string | null
+          mentor_comment?: string | null
+          mentor_id?: string | null
+          sort_order?: number
+          title: string
+        }
+        Update: {
+          completed_at?: string | null
+          due_date?: string | null
+          goal_id?: string
+          id?: string
+          is_complete?: boolean
+          linked_service_type?: string | null
+          mentor_comment?: string | null
+          mentor_id?: string | null
+          sort_order?: number
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "milestones_goal_id_fkey"
+            columns: ["goal_id"]
+            isOneToOne: false
+            referencedRelation: "goals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "milestones_mentor_id_fkey"
+            columns: ["mentor_id"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
