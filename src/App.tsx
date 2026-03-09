@@ -22,6 +22,8 @@ import MentorSchedule from "./pages/MentorSchedule";
 import MentorPayouts from "./pages/MentorPayouts";
 import MentorAnalytics from "./pages/MentorAnalytics";
 import MentorDiscounts from "./pages/MentorDiscounts";
+import MentorDashboard from "./pages/MentorDashboard";
+import MentorMentees from "./pages/MentorMentees";
 import Discover from "./pages/Discover";
 import SavedMentors from "./pages/SavedMentors";
 import Sessions from "./pages/Sessions";
