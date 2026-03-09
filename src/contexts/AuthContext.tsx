@@ -12,6 +12,8 @@ interface Profile {
   disability_types: string[] | null
   disability_visibility: string | null
   communication_prefs: string[] | null
+  goals: string[] | null
+  experience_level: string | null
 }
 
 interface AuthContextType {
