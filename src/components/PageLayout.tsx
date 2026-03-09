@@ -1,9 +1,10 @@
 import * as React from "react"
 import { Link, useLocation, useNavigate } from "react-router-dom"
-import { Menu, X, LogOut, MessageSquare, Shield } from "lucide-react"
+import { Menu, LogOut } from "lucide-react"
 import { useAuth } from "@/contexts/AuthContext"
 import { useFeatureFlag } from "@/hooks/useFeatureFlag"
 import { useAdmin } from "@/hooks/useAdmin"
+import { Sheet, SheetContent } from "@/components/ui/sheet"
 import { Button } from "@/components/ui/button"
 import { NotificationBell } from "@/components/NotificationBell"
 
@@ -135,50 +136,37 @@ function TopNav() {
         </button>
       </div>
 
-      {mobileOpen && (
-        <>
-          <div className="fixed inset-0 z-[60] bg-foreground/60" onClick={() => setMobileOpen(false)} aria-hidden="true" />
-          <div className="fixed inset-y-0 right-0 z-[70] w-72 border-l border-border bg-background p-5 shadow-2xl opacity-100" role="dialog" aria-label="Mobile navigation">
-            <div className="absolute inset-0 -z-10 bg-background" aria-hidden="true" />
-            <div className="flex justify-end mb-6">
-              <button
-                onClick={() => setMobileOpen(false)}
-                className="flex h-11 w-11 items-center justify-center rounded-lg hover:bg-muted"
-                aria-label="Close menu"
+      <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+        <SheetContent side="right" className="w-72 p-5 bg-background border-l border-border">
+          <nav className="mt-8 flex flex-col gap-1" aria-label="Mobile navigation">
+            {navLinks.map((link) => (
+              <Link
+                key={link.path}
+                to={link.path}
+                className={`px-4 py-3 rounded-lg text-sm font-medium min-h-[44px] flex items-center transition-colors ${
+                  location.pathname === link.path
+                    ? "bg-secondary text-secondary-foreground"
+                    : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                }`}
               >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-            <nav className="flex flex-col gap-1" aria-label="Mobile navigation">
-              {navLinks.map((link) => (
-                <Link
-                  key={link.path}
-                  to={link.path}
-                  className={`px-4 py-3 rounded-lg text-sm font-medium min-h-[44px] flex items-center transition-colors ${
-                    location.pathname === link.path
-                      ? "bg-secondary text-secondary-foreground"
-                      : "text-muted-foreground hover:text-foreground hover:bg-muted"
-                  }`}
-                >
-                  {link.label}
-                </Link>
-              ))}
-            </nav>
-            <div className="mt-6 pt-6 border-t space-y-2">
-              {user ? (
-                <Button variant="ghost" className="w-full justify-start" onClick={signOut}>
-                  <LogOut className="h-4 w-4 mr-2" /> Sign out
-                </Button>
-              ) : (
-                <>
-                  <Link to="/login" className="block"><Button variant="ghost" className="w-full">Log in</Button></Link>
-                  <Link to="/register" className="block"><Button variant="primary" className="w-full">Sign up</Button></Link>
-                </>
-              )}
-            </div>
+                {link.label}
+              </Link>
+            ))}
+          </nav>
+          <div className="mt-6 pt-6 border-t space-y-2">
+            {user ? (
+              <Button variant="ghost" className="w-full justify-start" onClick={signOut}>
+                <LogOut className="h-4 w-4 mr-2" /> Sign out
+              </Button>
+            ) : (
+              <>
+                <Link to="/login" className="block"><Button variant="ghost" className="w-full">Log in</Button></Link>
+                <Link to="/register" className="block"><Button variant="primary" className="w-full">Sign up</Button></Link>
+              </>
+            )}
           </div>
-        </>
-      )}
+        </SheetContent>
+      </Sheet>
     </header>
   )
 }
