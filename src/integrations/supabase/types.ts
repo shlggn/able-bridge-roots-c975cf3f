@@ -49,6 +49,48 @@ export type Database = {
           },
         ]
       }
+      admin_audit_logs: {
+        Row: {
+          action_type: string
+          admin_id: string
+          created_at: string | null
+          details: string | null
+          id: string
+          ip_address: string | null
+          new_value: Json | null
+          old_value: Json | null
+          target_id: string | null
+          target_name: string | null
+          target_type: string | null
+        }
+        Insert: {
+          action_type: string
+          admin_id: string
+          created_at?: string | null
+          details?: string | null
+          id?: string
+          ip_address?: string | null
+          new_value?: Json | null
+          old_value?: Json | null
+          target_id?: string | null
+          target_name?: string | null
+          target_type?: string | null
+        }
+        Update: {
+          action_type?: string
+          admin_id?: string
+          created_at?: string | null
+          details?: string | null
+          id?: string
+          ip_address?: string | null
+          new_value?: Json | null
+          old_value?: Json | null
+          target_id?: string | null
+          target_name?: string | null
+          target_type?: string | null
+        }
+        Relationships: []
+      }
       availability_slots: {
         Row: {
           blocked_date: string | null
@@ -434,32 +476,50 @@ export type Database = {
       }
       moderation_reports: {
         Row: {
+          assigned_to: string | null
+          content_snapshot: Json | null
           conversation_id: string | null
           created_at: string | null
           id: string
           notes: string | null
           reason: string
+          reported_user_id: string | null
           reporter_id: string
+          resolution: string | null
+          resolution_notes: string | null
+          resolved_at: string | null
           review_id: string | null
           status: string | null
         }
         Insert: {
+          assigned_to?: string | null
+          content_snapshot?: Json | null
           conversation_id?: string | null
           created_at?: string | null
           id?: string
           notes?: string | null
           reason: string
+          reported_user_id?: string | null
           reporter_id: string
+          resolution?: string | null
+          resolution_notes?: string | null
+          resolved_at?: string | null
           review_id?: string | null
           status?: string | null
         }
         Update: {
+          assigned_to?: string | null
+          content_snapshot?: Json | null
           conversation_id?: string | null
           created_at?: string | null
           id?: string
           notes?: string | null
           reason?: string
+          reported_user_id?: string | null
           reporter_id?: string
+          resolution?: string | null
+          resolution_notes?: string | null
+          resolved_at?: string | null
           review_id?: string | null
           status?: string | null
         }
@@ -560,6 +620,30 @@ export type Database = {
           },
         ]
       }
+      platform_settings: {
+        Row: {
+          description: string | null
+          key: string
+          updated_at: string | null
+          updated_by: string | null
+          value: Json
+        }
+        Insert: {
+          description?: string | null
+          key: string
+          updated_at?: string | null
+          updated_by?: string | null
+          value: Json
+        }
+        Update: {
+          description?: string | null
+          key?: string
+          updated_at?: string | null
+          updated_by?: string | null
+          value?: Json
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -577,11 +661,15 @@ export type Database = {
           goals: string[] | null
           id: string
           job_title: string | null
+          last_active_at: string | null
           mentee_preference: string | null
           mentorship_style: string | null
           onboarding_complete: boolean | null
           professional_headline: string | null
           role: string
+          status: string | null
+          suspended_until: string | null
+          suspension_reason: string | null
           updated_at: string | null
           years_experience: string | null
         }
@@ -601,11 +689,15 @@ export type Database = {
           goals?: string[] | null
           id: string
           job_title?: string | null
+          last_active_at?: string | null
           mentee_preference?: string | null
           mentorship_style?: string | null
           onboarding_complete?: boolean | null
           professional_headline?: string | null
           role?: string
+          status?: string | null
+          suspended_until?: string | null
+          suspension_reason?: string | null
           updated_at?: string | null
           years_experience?: string | null
         }
@@ -625,11 +717,15 @@ export type Database = {
           goals?: string[] | null
           id?: string
           job_title?: string | null
+          last_active_at?: string | null
           mentee_preference?: string | null
           mentorship_style?: string | null
           onboarding_complete?: boolean | null
           professional_headline?: string | null
           role?: string
+          status?: string | null
+          suspended_until?: string | null
+          suspension_reason?: string | null
           updated_at?: string | null
           years_experience?: string | null
         }
@@ -996,11 +1092,42 @@ export type Database = {
           },
         ]
       }
+      user_roles: {
+        Row: {
+          granted_at: string | null
+          granted_by: string | null
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          granted_at?: string | null
+          granted_by?: string | null
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          granted_at?: string | null
+          granted_by?: string | null
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
       search_mentors: {
         Args: {
           page_limit?: number
@@ -1034,7 +1161,7 @@ export type Database = {
       }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "moderator" | "user"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1161,6 +1288,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "moderator", "user"],
+    },
   },
 } as const

@@ -31,6 +31,16 @@ import Messages from "./pages/Messages";
 import VideoRoom from "./pages/VideoRoom";
 import ReviewSession from "./pages/ReviewSession";
 import Notifications from "./pages/Notifications";
+import { AdminLayout } from "./components/admin/AdminLayout";
+import AdminDashboard from "./pages/admin/AdminDashboard";
+import AdminUsers from "./pages/admin/AdminUsers";
+import AdminMentors from "./pages/admin/AdminMentors";
+import AdminSessions from "./pages/admin/AdminSessions";
+import AdminTransactions from "./pages/admin/AdminTransactions";
+import AdminModeration from "./pages/admin/AdminModeration";
+import AdminSettings from "./pages/admin/AdminSettings";
+import AdminAuditLog from "./pages/admin/AdminAuditLog";
+import AdminAnnouncements from "./pages/admin/AdminAnnouncements";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -71,6 +81,18 @@ const App = () => (
             <Route path="/session/:bookingId/room" element={<RequireAuth><VideoRoom /></RequireAuth>} />
             <Route path="/sessions/:bookingId/review" element={<RequireAuth><ReviewSession /></RequireAuth>} />
             <Route path="/notifications" element={<RequireAuth><Notifications /></RequireAuth>} />
+            {/* Admin routes */}
+            <Route path="/admin/*" element={<AdminLayout />}>
+              <Route index element={<AdminDashboard />} />
+              <Route path="users" element={<AdminUsers />} />
+              <Route path="mentors" element={<AdminMentors />} />
+              <Route path="sessions" element={<AdminSessions />} />
+              <Route path="transactions" element={<AdminTransactions />} />
+              <Route path="moderation" element={<AdminModeration />} />
+              <Route path="settings" element={<AdminSettings />} />
+              <Route path="audit-log" element={<AdminAuditLog />} />
+              <Route path="announcements" element={<AdminAnnouncements />} />
+            </Route>
             <Route path="*" element={<NotFound />} />
           </Routes>
         </AuthProvider>
