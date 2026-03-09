@@ -11,20 +11,20 @@ import {
   Video, FileText, Mic, Map, Linkedin, MessageSquare, Volume2, Palette, ChevronLeft, ChevronRight
 } from "lucide-react"
 import heroImg from "@/assets/hero-illustration.png"
+import MenteeHome from "./MenteeHome"
 
-// ── Auth redirect ──
+// ── Auth redirect (mentors only) ──
 function useAuthRedirect() {
   const { user, profile, loading } = useAuth()
   const navigate = useNavigate()
   React.useEffect(() => {
     if (loading || !user) return
     if (profile?.role === "mentor" || profile?.role === "both") {
-      navigate("/mentor/services", { replace: true })
-    } else {
-      navigate("/discover", { replace: true })
+      navigate("/mentor/dashboard", { replace: true })
     }
+    // Mentees stay on "/" and see MenteeHome
   }, [user, profile, loading, navigate])
-  return { authenticated: !!user, loading }
+  return { user, loading }
 }
 
 // ── Featured Mentors hook ──
