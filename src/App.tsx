@@ -20,6 +20,8 @@ import ServiceForm from "./pages/ServiceForm";
 import MentorAvailability from "./pages/MentorAvailability";
 import MentorSchedule from "./pages/MentorSchedule";
 import MentorPayouts from "./pages/MentorPayouts";
+import MentorAnalytics from "./pages/MentorAnalytics";
+import MentorDiscounts from "./pages/MentorDiscounts";
 import Discover from "./pages/Discover";
 import SavedMentors from "./pages/SavedMentors";
 import Sessions from "./pages/Sessions";
