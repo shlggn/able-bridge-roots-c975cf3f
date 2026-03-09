@@ -3,7 +3,6 @@ import { Link, useLocation } from "react-router-dom"
 import { Menu, X, LogOut, MessageSquare } from "lucide-react"
 import { useAuth } from "@/contexts/AuthContext"
 import { useFeatureFlag } from "@/hooks/useFeatureFlag"
-import { useFeatureFlag as useFlag2 } from "@/hooks/useFeatureFlag"
 import { Button } from "@/components/ui/button"
 import { NotificationBell } from "@/components/NotificationBell"
 
