@@ -47,10 +47,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const fetchProfile = React.useCallback(async (userId: string) => {
     const { data } = await supabase
       .from("profiles")
-      .select("id, role, full_name, avatar_url, onboarding_complete, disability_types, disability_visibility, communication_prefs")
+      .select("id, role, full_name, avatar_url, onboarding_complete, disability_types, disability_visibility, communication_prefs, goals, experience_level")
       .eq("id", userId)
       .single()
-    setProfile(data)
+    setProfile(data as Profile | null)
   }, [])
 
   React.useEffect(() => {
