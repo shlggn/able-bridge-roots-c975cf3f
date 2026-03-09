@@ -186,10 +186,10 @@ Deno.serve(async (req) => {
         total_sessions: 31,
         average_rating: 4.7,
         review_count: 15,
-        work_experience: JSON.stringify([
+        work_experience: [
           { title: "Lead UX Designer", company: "DesignCo", startYear: "2021", current: true },
           { title: "UX Designer", company: "AgencyOne", startYear: "2018", endYear: "2021" },
-        ]),
+        ],
       },
     ];
 
