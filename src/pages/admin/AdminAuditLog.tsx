@@ -29,10 +29,10 @@ export default function AdminAuditLog() {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input placeholder="Search by target or details..." value={search} onChange={e => setSearch(e.target.value)} className="pl-9" />
         </div>
-        <Select value={actionFilter} onValueChange={setActionFilter}>
+        <Select value={actionFilter || "all"} onValueChange={v => setActionFilter(v === "all" ? "" : v)}>
           <SelectTrigger className="w-[180px]"><SelectValue placeholder="All Actions" /></SelectTrigger>
           <SelectContent>
-            <SelectItem value="">All Actions</SelectItem>
+            <SelectItem value="all">All Actions</SelectItem>
             <SelectItem value="user_suspended">User Suspended</SelectItem>
             <SelectItem value="user_banned">User Banned</SelectItem>
             <SelectItem value="user_active">User Restored</SelectItem>
