@@ -166,10 +166,10 @@ Deno.serve(async (req) => {
         total_sessions: 89,
         average_rating: 4.9,
         review_count: 41,
-        work_experience: JSON.stringify([
+        work_experience: [
           { title: "Senior Employment Consultant", company: "Inclusive Careers Ltd", startYear: "2019", current: true },
           { title: "Employment Advisor", company: "Disability Works", startYear: "2016", endYear: "2019" },
-        ]),
+        ],
       },
       {
         user_id: mentor3Id,
