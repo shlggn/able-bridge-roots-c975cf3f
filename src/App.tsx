@@ -31,6 +31,16 @@ import Messages from "./pages/Messages";
 import VideoRoom from "./pages/VideoRoom";
 import ReviewSession from "./pages/ReviewSession";
 import Notifications from "./pages/Notifications";
+import { AdminLayout } from "./components/admin/AdminLayout";
+import AdminDashboard from "./pages/admin/AdminDashboard";
+import AdminUsers from "./pages/admin/AdminUsers";
+import AdminMentors from "./pages/admin/AdminMentors";
+import AdminSessions from "./pages/admin/AdminSessions";
+import AdminTransactions from "./pages/admin/AdminTransactions";
+import AdminModeration from "./pages/admin/AdminModeration";
+import AdminSettings from "./pages/admin/AdminSettings";
+import AdminAuditLog from "./pages/admin/AdminAuditLog";
+import AdminAnnouncements from "./pages/admin/AdminAnnouncements";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
