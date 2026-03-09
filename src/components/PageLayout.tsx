@@ -11,6 +11,7 @@ function TopNav() {
   const location = useLocation()
   const { user, profile, signOut } = useAuth()
   const goalsEnabled = useFeatureFlag("feature_goals")
+  const analyticsEnabled = useFeatureFlag("feature_mentor_analytics")
 
   const isMentor = profile?.role === "mentor" || profile?.role === "both"
 
