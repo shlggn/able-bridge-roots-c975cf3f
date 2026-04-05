@@ -10,7 +10,7 @@ import { useAuth } from "@/contexts/AuthContext"
 import { supabase } from "@/integrations/supabase/client"
 import { format } from "date-fns"
 import { toast } from "sonner"
-import { CheckCircle, AlertTriangle, ExternalLink, CreditCard, Banknote, Download } from "lucide-react"
+import { CheckCircle, AlertTriangle, ExternalLink, CreditCard, Banknote, Download, Loader2, RefreshCw } from "lucide-react"
 
 interface Transaction {
   id: string
@@ -32,32 +32,58 @@ interface Transaction {
 
 export default function MentorPayouts() {
   const { user } = useAuth()
-  const [stripeConnected, setStripeConnected] = React.useState(false)
+  const [connectStatus, setConnectStatus] = React.useState<{
+    connected: boolean
+    charges_enabled: boolean
+    payouts_enabled: boolean
+    onboarding_complete: boolean
+  } | null>(null)
   const [payoutSchedule, setPayoutSchedule] = React.useState("weekly")
   const [transactions, setTransactions] = React.useState<Transaction[]>([])
   const [loading, setLoading] = React.useState(true)
+  const [connecting, setConnecting] = React.useState(false)
   const [disconnectOpen, setDisconnectOpen] = React.useState(false)
+
+  const checkConnectStatus = React.useCallback(async () => {
+    if (!user) return
+    try {
+      const { data, error } = await supabase.functions.invoke('check-connect-status')
+      if (!error && data) {
+        setConnectStatus(data)
+      }
+    } catch {
+      // Fallback: check DB directly
+      const { data: mp } = await supabase
+        .from("mentor_profiles")
+        .select("stripe_onboarding_complete")
+        .eq("user_id", user.id)
+        .single()
+      setConnectStatus({
+        connected: mp?.stripe_onboarding_complete || false,
+        charges_enabled: mp?.stripe_onboarding_complete || false,
+        payouts_enabled: mp?.stripe_onboarding_complete || false,
+        onboarding_complete: mp?.stripe_onboarding_complete || false,
+      })
+    }
+  }, [user])
 
   React.useEffect(() => {
     if (!user) return
     async function load() {
-      // Fetch mentor profile
+      await checkConnectStatus()
+
       const { data: mp } = await supabase
         .from("mentor_profiles")
-        .select("stripe_account_id, stripe_onboarding_complete, payout_schedule")
-        .eq("user_id", user.id)
+        .select("payout_schedule")
+        .eq("user_id", user!.id)
         .single()
+      if (mp) setPayoutSchedule(mp.payout_schedule || "weekly")
 
-      if (mp) {
-        setStripeConnected(mp.stripe_onboarding_complete || false)
-        setPayoutSchedule(mp.payout_schedule || "weekly")
-      }
-
-      // Fetch transactions for this mentor
+      // Fetch transactions
       const { data: bookings } = await supabase
         .from("bookings")
         .select("id, scheduled_at, mentee_id, service_id")
-        .eq("mentor_id", user.id)
+        .eq("mentor_id", user!.id)
 
       if (bookings && bookings.length > 0) {
         const bookingIds = bookings.map(b => b.id)
@@ -68,7 +94,6 @@ export default function MentorPayouts() {
           .order("created_at", { ascending: false })
 
         if (txs) {
-          // Enrich with booking data
           const enriched = await Promise.all(txs.map(async (tx) => {
             const booking = bookings.find(b => b.id === tx.booking_id)
             let menteeName = "Mentee"
@@ -102,19 +127,30 @@ export default function MentorPayouts() {
       setLoading(false)
     }
     load()
-  }, [user])
+  }, [user, checkConnectStatus])
 
   const handleConnectStripe = async () => {
-    // STUBBED: Simulate Stripe Connect OAuth
-    toast.success("Stripe Connected! (Demo mode)")
-    await supabase
-      .from("mentor_profiles")
-      .update({
-        stripe_account_id: `acct_stub_${crypto.randomUUID().slice(0, 8)}`,
-        stripe_onboarding_complete: true,
+    if (!user) return
+    setConnecting(true)
+    try {
+      const { data, error } = await supabase.functions.invoke('create-connect-account', {
+        body: { return_url: `${window.location.origin}/mentor/payouts` },
       })
-      .eq("user_id", user!.id)
-    setStripeConnected(true)
+
+      if (error) throw new Error(error.message)
+
+      if (data?.url) {
+        // Redirect to Stripe Connect onboarding
+        window.location.href = data.url
+      } else {
+        toast.error("Failed to create onboarding link")
+      }
+    } catch (err: unknown) {
+      console.error('Connect error:', err)
+      toast.error("Failed to connect Stripe. Please try again.")
+    } finally {
+      setConnecting(false)
+    }
   }
 
   const handleDisconnect = async () => {
@@ -125,7 +161,7 @@ export default function MentorPayouts() {
         stripe_onboarding_complete: false,
       })
       .eq("user_id", user!.id)
-    setStripeConnected(false)
+    setConnectStatus({ connected: false, charges_enabled: false, payouts_enabled: false, onboarding_complete: false })
     setDisconnectOpen(false)
     toast.success("Stripe disconnected")
   }
@@ -161,6 +197,9 @@ export default function MentorPayouts() {
     URL.revokeObjectURL(url)
   }
 
+  const isConnected = connectStatus?.onboarding_complete
+  const isPending = connectStatus?.connected && !connectStatus?.onboarding_complete
+
   const PAYOUT_STATUS_BADGE: Record<string, { label: string; variant: "default" | "secondary" | "outline" | "destructive" }> = {
     pending: { label: "Pending", variant: "secondary" },
     processing: { label: "Processing", variant: "outline" },
@@ -173,7 +212,11 @@ export default function MentorPayouts() {
       <div className="max-w-4xl mx-auto">
         <h1 className="text-2xl font-bold text-foreground mb-6">Payouts</h1>
 
-        {!stripeConnected ? (
+        {loading ? (
+          <div className="space-y-4">
+            {[1, 2].map(i => <div key={i} className="h-32 bg-muted rounded-xl animate-pulse" />)}
+          </div>
+        ) : !isConnected ? (
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -186,9 +229,21 @@ export default function MentorPayouts() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
-              <Button onClick={handleConnectStripe} className="gap-2">
-                <CreditCard className="h-4 w-4" />
-                Connect Stripe
+              {isPending && (
+                <div className="rounded-lg border border-yellow-500/30 bg-yellow-50/50 dark:bg-yellow-900/10 p-4 mb-4">
+                  <div className="flex items-center gap-2 text-sm font-medium text-yellow-800 dark:text-yellow-200">
+                    <AlertTriangle className="h-4 w-4" />
+                    Onboarding incomplete
+                  </div>
+                  <p className="text-sm text-muted-foreground mt-1">
+                    You started connecting but haven't finished. Click below to complete setup.
+                  </p>
+                </div>
+              )}
+
+              <Button onClick={handleConnectStripe} disabled={connecting} className="gap-2">
+                {connecting ? <Loader2 className="h-4 w-4 animate-spin" /> : <CreditCard className="h-4 w-4" />}
+                {isPending ? "Complete Stripe Setup" : "Connect with Stripe"}
               </Button>
 
               <div className="space-y-3 text-sm">
@@ -238,7 +293,11 @@ export default function MentorPayouts() {
                       </SelectContent>
                     </Select>
                   </div>
-                  <div className="flex gap-2">
+                  <div className="flex gap-2 flex-wrap">
+                    <Button variant="outline" size="sm" onClick={checkConnectStatus}>
+                      <RefreshCw className="h-4 w-4 mr-1.5" />
+                      Refresh Status
+                    </Button>
                     <Button variant="outline" asChild>
                       <a href="https://dashboard.stripe.com" target="_blank" rel="noopener noreferrer">
                         <ExternalLink className="h-4 w-4 mr-1.5" />
@@ -249,6 +308,15 @@ export default function MentorPayouts() {
                       Disconnect
                     </Button>
                   </div>
+                </div>
+
+                <div className="flex gap-3 flex-wrap">
+                  <Badge variant={connectStatus?.charges_enabled ? "default" : "secondary"}>
+                    {connectStatus?.charges_enabled ? "✓ Charges enabled" : "✗ Charges pending"}
+                  </Badge>
+                  <Badge variant={connectStatus?.payouts_enabled ? "default" : "secondary"}>
+                    {connectStatus?.payouts_enabled ? "✓ Payouts enabled" : "✗ Payouts pending"}
+                  </Badge>
                 </div>
               </CardContent>
             </Card>
@@ -265,11 +333,7 @@ export default function MentorPayouts() {
                 )}
               </CardHeader>
               <CardContent>
-                {loading ? (
-                  <div className="space-y-2">
-                    {[1, 2, 3].map(i => <div key={i} className="h-12 bg-muted animate-pulse rounded" />)}
-                  </div>
-                ) : transactions.length === 0 ? (
+                {transactions.length === 0 ? (
                   <p className="text-muted-foreground text-sm py-8 text-center">No transactions yet</p>
                 ) : (
                   <div className="overflow-x-auto">
