@@ -22,7 +22,12 @@ Deno.serve(async (req) => {
     }
 
     // Auth the user
-    const authHeader = req.headers.get('Authorization')!
+    const authHeader = req.headers.get('Authorization')
+    if (!authHeader) {
+      return new Response(JSON.stringify({ error: 'Missing auth header' }), {
+        status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      })
+    }
     const token = authHeader.replace('Bearer ', '')
     const supabase = createClient(supabaseUrl, supabaseAnonKey)
     const { data: { user }, error: authError } = await supabase.auth.getUser(token)
