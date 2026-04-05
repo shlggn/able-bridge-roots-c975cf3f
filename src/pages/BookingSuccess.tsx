@@ -47,6 +47,22 @@ export default function BookingSuccess() {
         return
       }
 
+      // If coming from Stripe checkout, confirm the booking
+      const sessionId = searchParams.get("session_id")
+      if (sessionId && !sessionId.startsWith("stub_")) {
+        // Real Stripe payment completed - update booking status
+        await supabase
+          .from("bookings")
+          .update({ status: "confirmed", payment_status: "held" })
+          .eq("id", bookingId)
+        
+        // Update transaction status
+        await supabase
+          .from("transactions")
+          .update({ status: "held" })
+          .eq("stripe_checkout_session_id", sessionId)
+      }
+
       const { data: b } = await supabase
         .from("bookings")
         .select("id, scheduled_at, duration_minutes, ics_uid, mentor_id, service_id")
