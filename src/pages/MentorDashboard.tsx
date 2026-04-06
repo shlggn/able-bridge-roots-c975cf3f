@@ -39,6 +39,7 @@ export default function MentorDashboard() {
   const [upcomingBookings, setUpcomingBookings] = React.useState<DashboardBooking[]>([])
   const [pendingActions, setPendingActions] = React.useState<{ needsNotes: number; needsReply: number; pendingBookings: number }>({ needsNotes: 0, needsReply: 0, pendingBookings: 0 })
   const [stats, setStats] = React.useState({ totalSessions: 0, avgRating: 0, reviewCount: 0, monthEarnings: 0, allTimeEarnings: 0 })
+  const [hasAvailability, setHasAvailability] = React.useState(true)
   const [unreadConvos, setUnreadConvos] = React.useState<UnreadConvo[]>([])
 
   React.useEffect(() => {
@@ -56,7 +57,7 @@ export default function MentorDashboard() {
     const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString()
 
     // Fetch all in parallel
-    const [bookingsRes, mentorRes, transRes, convosRes, reviewsRes, notesRes] = await Promise.all([
+    const [bookingsRes, mentorRes, transRes, convosRes, reviewsRes, notesRes, availRes] = await Promise.all([
       // Bookings (upcoming confirmed)
       supabase
         .from("bookings")
@@ -96,7 +97,16 @@ export default function MentorDashboard() {
         .eq("mentor_id", user.id)
         .eq("status", "completed")
         .limit(50),
+      // Check if mentor has set availability
+      supabase
+        .from("availability_slots")
+        .select("id", { count: "exact", head: true })
+        .eq("mentor_id", user.id)
+        .eq("is_recurring", true),
     ])
+
+    // Check availability
+    setHasAvailability((availRes.count || 0) > 0)
 
     // Enrich bookings with mentee names + service titles
     const rawBookings = bookingsRes.data || []
@@ -259,6 +269,22 @@ export default function MentorDashboard() {
             </CardContent>
           </Card>
         </div>
+
+        {/* Availability Nudge */}
+        {!hasAvailability && (
+          <Card className="border-primary/30 bg-primary/5">
+            <CardContent className="p-4 flex items-center gap-3">
+              <div className="rounded-lg bg-primary/10 p-2"><Clock className="h-5 w-5 text-primary" /></div>
+              <div className="flex-1">
+                <p className="text-sm font-semibold text-foreground">Set your availability</p>
+                <p className="text-xs text-muted-foreground">Mentees can't book sessions until you set your weekly schedule.</p>
+              </div>
+              <Button variant="primary" size="sm" asChild>
+                <Link to="/mentor/availability">Set Availability</Link>
+              </Button>
+            </CardContent>
+          </Card>
+        )}
 
         {/* Pending Actions */}
         {actionCount > 0 && (
