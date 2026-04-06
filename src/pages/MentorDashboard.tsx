@@ -270,6 +270,22 @@ export default function MentorDashboard() {
           </Card>
         </div>
 
+        {/* Availability Nudge */}
+        {!hasAvailability && (
+          <Card className="border-primary/30 bg-primary/5">
+            <CardContent className="p-4 flex items-center gap-3">
+              <div className="rounded-lg bg-primary/10 p-2"><Clock className="h-5 w-5 text-primary" /></div>
+              <div className="flex-1">
+                <p className="text-sm font-semibold text-foreground">Set your availability</p>
+                <p className="text-xs text-muted-foreground">Mentees can't book sessions until you set your weekly schedule.</p>
+              </div>
+              <Button variant="primary" size="sm" asChild>
+                <Link to="/mentor/availability">Set Availability</Link>
+              </Button>
+            </CardContent>
+          </Card>
+        )}
+
         {/* Pending Actions */}
         {actionCount > 0 && (
           <Card className="border-yellow-500/30 bg-yellow-500/5">
