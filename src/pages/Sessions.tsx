@@ -11,7 +11,7 @@ import { useBookings, type Booking } from "@/hooks/useBookings"
 import { useAuth } from "@/contexts/AuthContext"
 import { getServiceType } from "@/lib/serviceTypes"
 import { format, isPast, differenceInMinutes } from "date-fns"
-import { Calendar, Video, FileText, X as XIcon, Search } from "lucide-react"
+import { Calendar, Video, FileText, X as XIcon, Search, MessageSquare } from "lucide-react"
 
 const STATUS_BADGE: Record<string, { label: string; variant: "default" | "secondary" | "outline" | "destructive" }> = {
   confirmed: { label: "Confirmed", variant: "default" },
@@ -21,14 +21,22 @@ const STATUS_BADGE: Record<string, { label: string; variant: "default" | "second
   no_show: { label: "No-show", variant: "destructive" },
 }
 
-function SessionCard({ booking, onCancel }: { booking: Booking; onCancel: (id: string) => void }) {
+function SessionCard({ booking, onCancel, isMentor }: { booking: Booking; onCancel: (id: string) => void; isMentor: boolean }) {
   const navigate = useNavigate()
-  const name = booking.mentor_name || booking.mentor_profile?.username || "Mentor"
-  const avatar = booking.mentor_profile?.avatar_url
+  const name = isMentor
+    ? booking.mentee_profile?.full_name || "Mentee"
+    : booking.mentor_name || booking.mentor_profile?.username || "Mentor"
+  const avatar = isMentor
+    ? booking.mentee_profile?.avatar_url
+    : booking.mentor_profile?.avatar_url
   const status = STATUS_BADGE[booking.status] || STATUS_BADGE.confirmed
   const isLive = booking.service?.delivery_format !== "async"
   const isUpcoming = booking.scheduled_at && !isPast(new Date(booking.scheduled_at))
   const minutesToStart = booking.scheduled_at ? differenceInMinutes(new Date(booking.scheduled_at), new Date()) : null
+
+  const handleMessage = () => {
+    navigate("/messages", { state: { bookingId: booking.id, peerId: isMentor ? booking.mentee_id : booking.mentor_id } })
+  }
 
   return (
     <article className="rounded-xl border border-border bg-card p-4 flex flex-col sm:flex-row gap-4">
@@ -59,6 +67,11 @@ function SessionCard({ booking, onCancel }: { booking: Booking; onCancel: (id: s
       </div>
       <div className="flex flex-col items-end gap-2 shrink-0">
         <Badge variant={status.variant}>{status.label}</Badge>
+        {booking.status !== "cancelled" && (
+          <Button size="sm" variant="outline" onClick={handleMessage} className="gap-1.5">
+            <MessageSquare className="h-3.5 w-3.5" /> Message
+          </Button>
+        )}
         {booking.status === "confirmed" && isUpcoming && minutesToStart !== null && (
           <>
             {minutesToStart <= 15 ? (
