@@ -97,6 +97,12 @@ export default function MentorDashboard() {
         .eq("mentor_id", user.id)
         .eq("status", "completed")
         .limit(50),
+      // Check if mentor has set availability
+      supabase
+        .from("availability_slots")
+        .select("id", { count: "exact", head: true })
+        .eq("mentor_id", user.id)
+        .eq("is_recurring", true),
     ])
 
     // Enrich bookings with mentee names + service titles
