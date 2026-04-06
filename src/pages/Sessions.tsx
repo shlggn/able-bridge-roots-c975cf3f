@@ -11,7 +11,7 @@ import { useBookings, type Booking } from "@/hooks/useBookings"
 import { useAuth } from "@/contexts/AuthContext"
 import { getServiceType } from "@/lib/serviceTypes"
 import { format, isPast, differenceInMinutes } from "date-fns"
-import { Calendar, Video, FileText, X as XIcon, Search, MessageSquare } from "lucide-react"
+import { Calendar, Video, FileText, X as XIcon, Search, MessageSquare, Star } from "lucide-react"
 
 const STATUS_BADGE: Record<string, { label: string; variant: "default" | "secondary" | "outline" | "destructive" }> = {
   confirmed: { label: "Confirmed", variant: "default" },
@@ -84,9 +84,16 @@ function SessionCard({ booking, onCancel, isMentor }: { booking: Booking; onCanc
           </>
         )}
         {booking.status === "completed" && (
-          <Button size="sm" variant="outline" onClick={() => navigate(`/sessions/${booking.id}/notes`)}>
-            View Notes
-          </Button>
+          <div className="flex gap-2">
+            <Button size="sm" variant="outline" onClick={() => navigate(`/sessions/${booking.id}/notes`)}>
+              View Notes
+            </Button>
+            {!isMentor && (
+              <Button size="sm" variant="outline" onClick={() => navigate(`/sessions/${booking.id}/review`)} className="gap-1">
+                <Star className="h-3.5 w-3.5" /> Review
+              </Button>
+            )}
+          </div>
         )}
       </div>
     </article>
