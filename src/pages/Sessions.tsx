@@ -128,9 +128,9 @@ export default function Sessions() {
               <EmptyState
                 icon={Calendar}
                 heading="No upcoming sessions"
-                description="When you book a session with a mentor, it will appear here."
-                actionLabel="Browse mentors"
-                onAction={() => navigate("/discover")}
+                description={isMentor ? "When a mentee books with you, it will appear here." : "When you book a session with a mentor, it will appear here."}
+                actionLabel={isMentor ? undefined : "Browse mentors"}
+                onAction={isMentor ? undefined : () => navigate("/discover")}
               />
             ) : (
               upcoming.map(b => <SessionCard key={b.id} booking={b} onCancel={setCancelId} isMentor={isMentor} />)

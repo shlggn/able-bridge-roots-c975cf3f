@@ -4,6 +4,7 @@ import { useAuth } from "@/contexts/AuthContext"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { Badge } from "@/components/ui/badge"
+import { Progress } from "@/components/ui/progress"
 import { Star, Flag, MessageSquare } from "lucide-react"
 import { EmptyState } from "@/components/EmptyState"
 import { formatDistanceToNow } from "date-fns"
@@ -18,6 +19,29 @@ function StarDisplay({ rating, size = 16 }: { rating: number; size?: number }) {
           style={{ width: size, height: size }}
         />
       ))}
+    </div>
+  )
+}
+
+function RatingBreakdown({ reviews }: { reviews: { rating: number }[] }) {
+  const total = reviews.length
+  const counts = [5, 4, 3, 2, 1].map(star => ({
+    star,
+    count: reviews.filter(r => r.rating === star).length,
+  }))
+
+  return (
+    <div className="space-y-1.5 w-full max-w-xs">
+      {counts.map(({ star, count }) => {
+        const pct = total > 0 ? (count / total) * 100 : 0
+        return (
+          <div key={star} className="flex items-center gap-2 text-sm">
+            <span className="w-8 text-right text-muted-foreground">{star} ★</span>
+            <Progress value={pct} className="h-2 flex-1" />
+            <span className="w-8 text-muted-foreground">{count}</span>
+          </div>
+        )
+      })}
     </div>
   )
 }
@@ -58,11 +82,14 @@ export function ReviewsTab({ mentorId, mentorName }: ReviewsTabProps) {
 
   return (
     <div className="space-y-6">
-      {/* Aggregate */}
-      <div className="flex items-center gap-4">
-        <StarDisplay rating={Math.round(stats.average)} size={24} />
-        <span className="text-lg font-bold text-foreground">{stats.average.toFixed(1)}</span>
-        <span className="text-sm text-muted-foreground">out of 5 · {stats.count} review{stats.count !== 1 ? "s" : ""}</span>
+      {/* Rating Summary */}
+      <div className="rounded-xl border border-border bg-card p-5 flex flex-col sm:flex-row items-center gap-6">
+        <div className="text-center shrink-0">
+          <p className="text-4xl font-bold text-foreground">{stats.average.toFixed(1)}</p>
+          <StarDisplay rating={Math.round(stats.average)} size={20} />
+          <p className="text-sm text-muted-foreground mt-1">{stats.count} review{stats.count !== 1 ? "s" : ""}</p>
+        </div>
+        <RatingBreakdown reviews={reviews} />
       </div>
 
       {/* Sort */}
