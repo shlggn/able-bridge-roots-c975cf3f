@@ -105,6 +105,9 @@ export default function MentorDashboard() {
         .eq("is_recurring", true),
     ])
 
+    // Check availability
+    setHasAvailability((availRes.count || 0) > 0)
+
     // Enrich bookings with mentee names + service titles
     const rawBookings = bookingsRes.data || []
     const enriched: DashboardBooking[] = []
