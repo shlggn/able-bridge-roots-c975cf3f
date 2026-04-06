@@ -39,6 +39,7 @@ export default function MentorDashboard() {
   const [upcomingBookings, setUpcomingBookings] = React.useState<DashboardBooking[]>([])
   const [pendingActions, setPendingActions] = React.useState<{ needsNotes: number; needsReply: number; pendingBookings: number }>({ needsNotes: 0, needsReply: 0, pendingBookings: 0 })
   const [stats, setStats] = React.useState({ totalSessions: 0, avgRating: 0, reviewCount: 0, monthEarnings: 0, allTimeEarnings: 0 })
+  const [hasAvailability, setHasAvailability] = React.useState(true)
   const [unreadConvos, setUnreadConvos] = React.useState<UnreadConvo[]>([])
 
   React.useEffect(() => {
@@ -56,7 +57,7 @@ export default function MentorDashboard() {
     const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString()
 
     // Fetch all in parallel
-    const [bookingsRes, mentorRes, transRes, convosRes, reviewsRes, notesRes] = await Promise.all([
+    const [bookingsRes, mentorRes, transRes, convosRes, reviewsRes, notesRes, availRes] = await Promise.all([
       // Bookings (upcoming confirmed)
       supabase
         .from("bookings")
