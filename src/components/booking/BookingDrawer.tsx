@@ -316,7 +316,13 @@ export function BookingDrawer({ open, onClose, service, mentorId, mentorName, me
 
               {/* Slots */}
               <div className="lg:col-span-2">
-                {!selectedDate ? (
+                {!selectedDate && availability.length === 0 ? (
+                  <div className="text-center py-8">
+                    <CalendarIcon className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
+                    <p className="text-sm font-medium text-foreground mb-1">No availability set</p>
+                    <p className="text-xs text-muted-foreground">This mentor hasn't set their schedule yet. Check back later or message them.</p>
+                  </div>
+                ) : !selectedDate ? (
                   <div className="text-center py-8">
                     <CalendarIcon className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
                     <p className="text-sm text-muted-foreground">Select a date to see available times</p>
