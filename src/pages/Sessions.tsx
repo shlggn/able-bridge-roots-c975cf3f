@@ -133,7 +133,7 @@ export default function Sessions() {
                 onAction={() => navigate("/discover")}
               />
             ) : (
-              upcoming.map(b => <SessionCard key={b.id} booking={b} onCancel={setCancelId} />)
+              upcoming.map(b => <SessionCard key={b.id} booking={b} onCancel={setCancelId} isMentor={isMentor} />)
             )}
           </TabsContent>
 
@@ -143,7 +143,7 @@ export default function Sessions() {
             ) : past.length === 0 ? (
               <EmptyState icon={Calendar} heading="No past sessions" description="Your completed sessions will appear here." />
             ) : (
-              past.map(b => <SessionCard key={b.id} booking={b} onCancel={setCancelId} />)
+              past.map(b => <SessionCard key={b.id} booking={b} onCancel={setCancelId} isMentor={isMentor} />)
             )}
           </TabsContent>
         </Tabs>
