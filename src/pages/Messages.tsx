@@ -14,12 +14,55 @@ import { toast } from "sonner"
 import { formatDistanceToNow, format } from "date-fns"
 import { MessageSquare, Send, Paperclip, ArrowLeft, AlertTriangle, FileText, Image as ImageIcon } from "lucide-react"
 import { useIsMobile } from "@/hooks/use-mobile"
+import { useLocation } from "react-router-dom"
 
 export default function Messages() {
   const { user } = useAuth()
   const isMobile = useIsMobile()
+  const location = useLocation()
   const { conversations, loading: convsLoading, refetch: refetchConvs } = useConversations()
   const [selectedId, setSelectedId] = React.useState<string | null>(null)
+  const hasAutoSelected = React.useRef(false)
+
+  // Auto-open or create conversation when navigating from Sessions
+  React.useEffect(() => {
+    const state = location.state as { bookingId?: string; peerId?: string } | null
+    if (!state?.bookingId || !user || convsLoading || hasAutoSelected.current) return
+
+    const existing = conversations.find(c => c.booking_id === state.bookingId)
+    if (existing) {
+      setSelectedId(existing.id)
+      hasAutoSelected.current = true
+      return
+    }
+
+    // Create conversation for this booking
+    const createConv = async () => {
+      const { data: booking } = await supabase
+        .from("bookings")
+        .select("mentee_id, mentor_id")
+        .eq("id", state.bookingId!)
+        .single()
+      if (!booking) return
+
+      const { data: newConv, error } = await supabase
+        .from("conversations")
+        .insert({
+          booking_id: state.bookingId!,
+          mentee_id: booking.mentee_id,
+          mentor_id: booking.mentor_id,
+        })
+        .select()
+        .single()
+
+      if (newConv && !error) {
+        await refetchConvs()
+        setSelectedId(newConv.id)
+      }
+      hasAutoSelected.current = true
+    }
+    createConv()
+  }, [location.state, user, conversations, convsLoading, refetchConvs])
   const selected = conversations.find(c => c.id === selectedId)
   const { messages, sendMessage } = useMessages(selectedId)
   const [input, setInput] = React.useState("")
