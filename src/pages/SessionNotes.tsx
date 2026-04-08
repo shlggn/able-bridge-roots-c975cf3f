@@ -134,18 +134,13 @@ export default function SessionNotes() {
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
           {/* Notes panel */}
           <div className="lg:col-span-3">
-            <div className="rounded-xl border border-border bg-card p-5">
+          <div className="rounded-xl border border-border bg-card p-5">
               <div className="flex items-center justify-between mb-3">
                 <h2 className="text-sm font-semibold text-foreground">Notes</h2>
-                <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                <span className="text-xs text-muted-foreground">
                   {saving && "Saving…"}
                   {!saving && lastSaved && `Saved ${format(lastSaved, "h:mm a")}`}
-                  {!locked && (
-                    <Button variant="ghost" size="sm" onClick={saveNotes} disabled={saving}>
-                      <Save className="h-3.5 w-3.5" />
-                    </Button>
-                  )}
-                </div>
+                </span>
               </div>
               <Textarea
                 value={notes}
@@ -154,10 +149,14 @@ export default function SessionNotes() {
                 className="min-h-[300px] resize-y"
                 disabled={locked}
               />
-              {locked && (
-                <p className="text-xs text-muted-foreground mt-2">
+              {locked ? (
+                <p className="text-xs text-muted-foreground mt-3">
                   Notes locked — session ended more than 48 hours ago.
                 </p>
+              ) : (
+                <Button onClick={() => { saveNotes(); toast.success("Notes saved") }} disabled={saving} className="mt-4 w-full sm:w-auto gap-2">
+                  <Save className="h-4 w-4" /> Save Notes
+                </Button>
               )}
             </div>
           </div>
