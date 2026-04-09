@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client"
 import {
   LayoutDashboard, Users, Star, CalendarDays, CreditCard, RefreshCcw,
   AlertTriangle, Megaphone, Settings, ClipboardList, LogOut, Menu, X,
-  Loader2, ShieldX, Bell, ExternalLink
+  Loader2, ShieldX, Bell, ExternalLink, MessageSquare, Briefcase, Flag
 } from "lucide-react"
 import { formatDistanceToNow } from "date-fns"
 
@@ -15,8 +15,10 @@ const NAV_ITEMS = [
   { label: "Users", path: "/admin/users", icon: Users },
   { label: "Mentors & Verification", path: "/admin/mentors", icon: Star },
   { label: "Sessions", path: "/admin/sessions", icon: CalendarDays },
+  { label: "Services", path: "/admin/services", icon: Briefcase },
   { label: "Transactions", path: "/admin/transactions", icon: CreditCard },
   { label: "Refund Requests", path: "/admin/refunds", icon: RefreshCcw, badgeKey: "refunds" as const },
+  { label: "Reviews", path: "/admin/reviews", icon: Flag },
   { label: "Moderation Queue", path: "/admin/moderation", icon: AlertTriangle, badgeKey: "moderation" as const },
   { label: "Announcements", path: "/admin/announcements", icon: Megaphone },
   { label: "Platform Settings", path: "/admin/settings", icon: Settings },
@@ -28,8 +30,10 @@ const PAGE_TITLES: Record<string, string> = {
   "/admin/users": "Users",
   "/admin/mentors": "Mentors & Verification",
   "/admin/sessions": "Sessions",
+  "/admin/services": "Services",
   "/admin/transactions": "Transactions",
   "/admin/refunds": "Refund Requests",
+  "/admin/reviews": "Reviews",
   "/admin/moderation": "Moderation Queue",
   "/admin/announcements": "Announcements",
   "/admin/settings": "Platform Settings",
