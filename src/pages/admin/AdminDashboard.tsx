@@ -6,29 +6,33 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { useNavigate } from "react-router-dom"
 import {
   Users, Star, Calendar, DollarSign, TrendingUp, AlertTriangle,
-  ArrowUpRight, ArrowDownRight, CheckCircle2, BarChart3
+  Flag, RefreshCcw, MessageSquare, ShieldCheck
 } from "lucide-react"
 import {
-  LineChart, Line, BarChart, Bar, AreaChart, Area,
+  LineChart, Line, BarChart, Bar,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
 } from "recharts"
-import { format, subDays, startOfDay } from "date-fns"
+import { format, subDays } from "date-fns"
 
 interface Stats {
   total_users: number
   active_mentors: number
+  total_mentors: number
   sessions_this_week: number
+  total_sessions: number
   revenue_this_week: number
   platform_fees_month: number
   open_reports: number
   pending_verifications: number
+  pending_refunds: number
+  flagged_reviews: number
 }
 
 export default function AdminDashboard() {
   const { adminCall } = useAdmin()
   const navigate = useNavigate()
   const [stats, setStats] = React.useState<Stats | null>(null)
-  const [chartData, setChartData] = React.useState<{ signups: any[]; sessions: any[] }>({ signups: [], sessions: [] })
+  const [chartData, setChartData] = React.useState<{ signups: any[]; sessions: any[]; revenue: any[] }>({ signups: [], sessions: [], revenue: [] })
   const [loading, setLoading] = React.useState(true)
 
   React.useEffect(() => {
@@ -44,7 +48,6 @@ export default function AdminDashboard() {
     load()
   }, [adminCall])
 
-  // Process chart data
   const signupChart = React.useMemo(() => {
     const days: Record<string, { date: string; mentees: number; mentors: number }> = {}
     for (let i = 29; i >= 0; i--) {
@@ -86,8 +89,8 @@ export default function AdminDashboard() {
 
   const kpis = [
     { label: "Total Users", value: stats?.total_users || 0, icon: Users, color: "text-primary" },
-    { label: "Active Mentors", value: stats?.active_mentors || 0, icon: Star, color: "text-[hsl(var(--color-warning))]" },
-    { label: "Sessions This Week", value: stats?.sessions_this_week || 0, icon: Calendar, color: "text-[hsl(var(--color-success))]" },
+    { label: "Mentors (Active / Total)", value: `${stats?.active_mentors || 0} / ${stats?.total_mentors || 0}`, icon: Star, color: "text-[hsl(var(--color-warning))]" },
+    { label: "Sessions This Week", value: stats?.sessions_this_week || 0, sub: `${stats?.total_sessions || 0} total`, icon: Calendar, color: "text-[hsl(var(--color-success))]" },
     { label: "Revenue This Week", value: `$${(stats?.revenue_this_week || 0).toFixed(2)}`, icon: DollarSign, color: "text-[hsl(var(--color-success))]" },
     { label: "Platform Fees (Month)", value: `$${(stats?.platform_fees_month || 0).toFixed(2)}`, icon: TrendingUp, color: "text-primary" },
     { label: "Open Reports", value: stats?.open_reports || 0, icon: AlertTriangle, color: (stats?.open_reports || 0) > 0 ? "text-destructive" : "text-muted-foreground" },
@@ -106,6 +109,7 @@ export default function AdminDashboard() {
               <div>
                 <p className="text-2xl font-bold text-foreground">{kpi.value}</p>
                 <p className="text-xs text-muted-foreground">{kpi.label}</p>
+                {"sub" in kpi && kpi.sub && <p className="text-[10px] text-muted-foreground">{kpi.sub}</p>}
               </div>
             </CardContent>
           </Card>
@@ -113,32 +117,49 @@ export default function AdminDashboard() {
       </div>
 
       {/* Quick Actions */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <Card className="border-[hsl(var(--color-warning))]/30">
           <CardContent className="p-4 flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-foreground">Pending verifications</p>
+              <p className="text-sm font-medium text-foreground">Pending Verifications</p>
               <p className="text-2xl font-bold text-foreground">{stats?.pending_verifications || 0}</p>
             </div>
-            <Button size="sm" variant="outline" onClick={() => navigate("/admin/mentors")}>Review Now</Button>
+            <Button size="sm" variant="outline" onClick={() => navigate("/admin/mentors")}>
+              <ShieldCheck className="h-3.5 w-3.5 mr-1" /> Review
+            </Button>
           </CardContent>
         </Card>
         <Card className={(stats?.open_reports || 0) > 0 ? "border-destructive/30" : ""}>
           <CardContent className="p-4 flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-foreground">Open reports</p>
+              <p className="text-sm font-medium text-foreground">Open Reports</p>
               <p className="text-2xl font-bold text-foreground">{stats?.open_reports || 0}</p>
             </div>
-            <Button size="sm" variant="outline" onClick={() => navigate("/admin/moderation")}>View Queue</Button>
+            <Button size="sm" variant="outline" onClick={() => navigate("/admin/moderation")}>
+              <AlertTriangle className="h-3.5 w-3.5 mr-1" /> Queue
+            </Button>
           </CardContent>
         </Card>
-        <Card>
+        <Card className={(stats?.pending_refunds || 0) > 0 ? "border-[hsl(var(--color-warning))]/30" : ""}>
           <CardContent className="p-4 flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-foreground">Refunds pending</p>
-              <p className="text-2xl font-bold text-foreground">—</p>
+              <p className="text-sm font-medium text-foreground">Pending Refunds</p>
+              <p className="text-2xl font-bold text-foreground">{stats?.pending_refunds || 0}</p>
             </div>
-            <Button size="sm" variant="outline" onClick={() => navigate("/admin/transactions")}>Review</Button>
+            <Button size="sm" variant="outline" onClick={() => navigate("/admin/refunds")}>
+              <RefreshCcw className="h-3.5 w-3.5 mr-1" /> Review
+            </Button>
+          </CardContent>
+        </Card>
+        <Card className={(stats?.flagged_reviews || 0) > 0 ? "border-destructive/30" : ""}>
+          <CardContent className="p-4 flex items-center justify-between">
+            <div>
+              <p className="text-sm font-medium text-foreground">Flagged Reviews</p>
+              <p className="text-2xl font-bold text-foreground">{stats?.flagged_reviews || 0}</p>
+            </div>
+            <Button size="sm" variant="outline" onClick={() => navigate("/admin/reviews")}>
+              <Flag className="h-3.5 w-3.5 mr-1" /> View
+            </Button>
           </CardContent>
         </Card>
       </div>
@@ -166,7 +187,7 @@ export default function AdminDashboard() {
         <Card>
           <CardHeader><CardTitle className="text-sm">Sessions per Day (30 days)</CardTitle></CardHeader>
           <CardContent>
-            <div role="img" aria-label="Bar chart showing sessions created per day over the past 30 days">
+            <div role="img" aria-label="Bar chart showing sessions per day">
               <ResponsiveContainer width="100%" height={250}>
                 <BarChart data={sessionChart}>
                   <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
