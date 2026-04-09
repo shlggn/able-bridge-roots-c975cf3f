@@ -8,7 +8,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { Skeleton } from "@/components/ui/skeleton"
 import { toast } from "sonner"
 import { format } from "date-fns"
-import { DollarSign, CheckCircle2, XCircle } from "lucide-react"
+import { CheckCircle2, XCircle } from "lucide-react"
 
 export default function AdminTransactions() {
   const { adminCall } = useAdmin()
@@ -63,33 +63,43 @@ export default function AdminTransactions() {
             <thead>
               <tr className="border-b border-border bg-muted/50">
                 <th className="text-left px-4 py-3 font-medium text-muted-foreground">Date</th>
+                <th className="text-left px-4 py-3 font-medium text-muted-foreground hidden md:table-cell">Mentee</th>
+                <th className="text-left px-4 py-3 font-medium text-muted-foreground hidden md:table-cell">Mentor</th>
                 <th className="text-left px-4 py-3 font-medium text-muted-foreground">Gross</th>
-                <th className="text-left px-4 py-3 font-medium text-muted-foreground hidden md:table-cell">Fee</th>
-                <th className="text-left px-4 py-3 font-medium text-muted-foreground hidden md:table-cell">Payout</th>
+                <th className="text-left px-4 py-3 font-medium text-muted-foreground hidden lg:table-cell">Fee</th>
+                <th className="text-left px-4 py-3 font-medium text-muted-foreground hidden lg:table-cell">Payout</th>
                 <th className="text-left px-4 py-3 font-medium text-muted-foreground">Status</th>
+                <th className="text-left px-4 py-3 font-medium text-muted-foreground hidden xl:table-cell">Stripe PI</th>
               </tr>
             </thead>
             <tbody>
               {transactions.map(t => (
                 <tr key={t.id} className="border-b border-border last:border-0 hover:bg-muted/30">
-                  <td className="px-4 py-3 text-muted-foreground">{format(new Date(t.created_at), "MMM d, yyyy")}</td>
+                  <td className="px-4 py-3 text-muted-foreground whitespace-nowrap">{format(new Date(t.created_at), "MMM d, yyyy")}</td>
+                  <td className="px-4 py-3 hidden md:table-cell text-foreground">{t.mentee_name || "—"}</td>
+                  <td className="px-4 py-3 hidden md:table-cell text-foreground">{t.mentor_name || "—"}</td>
                   <td className="px-4 py-3 font-medium text-foreground">${Number(t.amount_usd || 0).toFixed(2)}</td>
-                  <td className="px-4 py-3 hidden md:table-cell text-muted-foreground">${Number(t.platform_fee_usd || 0).toFixed(2)}</td>
-                  <td className="px-4 py-3 hidden md:table-cell text-muted-foreground">${Number(t.mentor_payout_usd || 0).toFixed(2)}</td>
+                  <td className="px-4 py-3 hidden lg:table-cell text-muted-foreground">${Number(t.platform_fee_usd || 0).toFixed(2)}</td>
+                  <td className="px-4 py-3 hidden lg:table-cell text-muted-foreground">${Number(t.mentor_payout_usd || 0).toFixed(2)}</td>
                   <td className="px-4 py-3"><Badge variant="outline">{t.status}</Badge></td>
+                  <td className="px-4 py-3 hidden xl:table-cell font-mono text-[10px] text-muted-foreground truncate max-w-[150px]">
+                    {t.stripe_payment_intent_id || "—"}
+                  </td>
                 </tr>
               ))}
               {transactions.length === 0 && (
-                <tr><td colSpan={5} className="px-4 py-8 text-center text-muted-foreground">No transactions</td></tr>
+                <tr><td colSpan={8} className="px-4 py-8 text-center text-muted-foreground">No transactions</td></tr>
               )}
             </tbody>
             <tfoot>
               <tr className="bg-muted/50 font-medium">
                 <td className="px-4 py-3 text-foreground">Total</td>
+                <td className="px-4 py-3 hidden md:table-cell"></td>
+                <td className="px-4 py-3 hidden md:table-cell"></td>
                 <td className="px-4 py-3 text-foreground">${totalGMV.toFixed(2)}</td>
-                <td className="px-4 py-3 hidden md:table-cell text-foreground">${totalFees.toFixed(2)}</td>
-                <td className="px-4 py-3 hidden md:table-cell text-foreground">${totalPayouts.toFixed(2)}</td>
-                <td></td>
+                <td className="px-4 py-3 hidden lg:table-cell text-foreground">${totalFees.toFixed(2)}</td>
+                <td className="px-4 py-3 hidden lg:table-cell text-foreground">${totalPayouts.toFixed(2)}</td>
+                <td colSpan={2}></td>
               </tr>
             </tfoot>
           </table>
