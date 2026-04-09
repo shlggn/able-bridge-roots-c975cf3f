@@ -53,6 +53,8 @@ import AdminSettings from "./pages/admin/AdminSettings";
 import AdminAuditLog from "./pages/admin/AdminAuditLog";
 import AdminAnnouncements from "./pages/admin/AdminAnnouncements";
 import AdminRefunds from "./pages/admin/AdminRefunds";
+import AdminReviews from "./pages/admin/AdminReviews";
+import AdminServices from "./pages/admin/AdminServices";
 import Forbidden from "./pages/Forbidden";
 import NotFound from "./pages/NotFound";
 
@@ -113,6 +115,8 @@ const App = () => (
               <Route path="sessions" element={<AdminSessions />} />
               <Route path="transactions" element={<AdminTransactions />} />
               <Route path="refunds" element={<AdminRefunds />} />
+              <Route path="reviews" element={<AdminReviews />} />
+              <Route path="services" element={<AdminServices />} />
               <Route path="moderation" element={<AdminModeration />} />
               <Route path="settings" element={<AdminSettings />} />
               <Route path="audit-log" element={<AdminAuditLog />} />
