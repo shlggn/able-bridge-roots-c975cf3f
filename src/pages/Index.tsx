@@ -7,10 +7,13 @@ import { LandingFooter } from "@/components/landing/LandingFooter"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import {
-  Search, Calendar, TrendingUp, CheckCircle, X as XIcon, Star,
-  Video, FileText, Mic, Map, Linkedin, MessageSquare, Volume2, Palette, ChevronLeft, ChevronRight
+  Search, Calendar, CheckCircle, Star, ArrowRight,
+  Video, FileText, Mic, Map, Linkedin, MessageSquare,
+  Sparkles, Users, ShieldCheck, Accessibility, Quote, Heart,
 } from "lucide-react"
-import heroImg from "@/assets/hero-illustration.png"
+import heroMentee from "@/assets/landing-hero-mentee.jpg"
+import mentorPortrait from "@/assets/landing-mentor-portrait.jpg"
+import connectionImg from "@/assets/landing-connection.jpg"
 import MenteeHome from "./MenteeHome"
 
 // ── Auth redirect (mentors only) ──
@@ -22,12 +25,10 @@ function useAuthRedirect() {
     if (profile?.role === "mentor" || profile?.role === "both") {
       navigate("/mentor/dashboard", { replace: true })
     }
-    // Mentees stay on "/" and see MenteeHome
   }, [user, profile, loading, navigate])
   return { user, loading }
 }
 
-// ── Featured Mentors hook ──
 function useFeaturedMentors() {
   const [mentors, setMentors] = React.useState<any[]>([])
   React.useEffect(() => {
@@ -41,13 +42,12 @@ function useFeaturedMentors() {
       if (ids.length === 0) return
       const { data } = await supabase
         .from("mentor_profiles")
-        .select("user_id, username, headline, avatar_url, verified, average_rating, review_count, community_statement, accessibility_offerings")
+        .select("user_id, username, headline, avatar_url, verified, average_rating, review_count, community_statement")
         .in("user_id", ids.slice(0, 3))
       if (data) {
-        // get profiles for names
         const { data: profiles } = await supabase
           .from("profiles")
-          .select("id, full_name, expertise_areas")
+          .select("id, full_name")
           .in("id", data.map(d => d.user_id))
         const pMap = Object.fromEntries((profiles || []).map(p => [p.id, p]))
         setMentors(data.map(m => ({ ...m, ...(pMap[m.user_id] || {}) })))
@@ -57,349 +57,388 @@ function useFeaturedMentors() {
   return mentors
 }
 
-// ── Services data ──
 const services = [
-  { icon: Video, title: "15-min Intro Call", desc: "A quick first conversation. No prep needed.", price: "Free" },
-  { icon: FileText, title: "Resume Review", desc: "Upload your resume and receive detailed written feedback.", price: "From $25" },
-  { icon: Mic, title: "Mock Interview", desc: "Practice your interview with real-time feedback from an expert.", price: "From $45" },
-  { icon: Map, title: "Job Search Strategy", desc: "Build a personalised plan to find and land your next role.", price: "From $50" },
-  { icon: Linkedin, title: "LinkedIn Review", desc: "Make your profile stand out to recruiters and hiring managers.", price: "From $30" },
-  { icon: MessageSquare, title: "Career Deep Dive", desc: "A 60-minute session to tackle your biggest career challenge.", price: "From $60" },
+  { icon: Video, title: "Intro Call", desc: "A free 15-minute conversation. No prep, no pressure.", price: "Free" },
+  { icon: FileText, title: "Resume Review", desc: "Written feedback from people who hire in disability-inclusive workplaces.", price: "from $25" },
+  { icon: Mic, title: "Mock Interview", desc: "Practice answering the questions you're actually afraid of.", price: "from $45" },
+  { icon: Map, title: "Career Strategy", desc: "A roadmap built around your strengths and your reality.", price: "from $50" },
+  { icon: Linkedin, title: "LinkedIn Polish", desc: "Frame your story for recruiters who get it.", price: "from $30" },
+  { icon: MessageSquare, title: "Deep Dive", desc: "60 minutes on the one thing keeping you stuck.", price: "from $60" },
 ]
 
 const testimonials = [
-  { quote: "AbleBridge connected me with a mentor who had navigated the exact same challenges with his ADHD. Within two sessions I had a completely new approach to my job search.", name: "Sarah T.", role: "Career changer" },
-  { quote: "As a mentor, I finally feel like I'm in a space where my disability experience is an asset, not something to work around.", name: "Marcus D.", role: "Software Engineer" },
-  { quote: "I was able to get a resume review from a recruiter who specialises in disability inclusion. She knew exactly what language to use.", name: "Priya K.", role: "Graduate" },
-]
-
-const otherPlatform = [
-  "Built for the mainstream — disability is an afterthought",
-  "Generic matching with no community understanding",
-  "Complicated dashboards and confusing flows",
-  "No awareness of accessibility needs in sessions",
-  "Mentors who've never experienced disability challenges",
-]
-const ableBridge = [
-  "Purpose-built for the disability community",
-  "Mentors who share your lived experience or specialist expertise",
-  "Book a session in 3 steps — nothing complicated",
-  "Accessibility baked into every interaction",
-  "A safe, moderated community you can trust",
+  { quote: "My mentor lives with ADHD too. In two sessions I had a job-search plan that finally fit my brain — not someone else's.", name: "Sarah T.", role: "Career changer · Toronto" },
+  { quote: "I've mentored on three platforms. This is the first one where my disability is treated as expertise, not a footnote.", name: "Marcus D.", role: "Senior Engineer · London" },
+  { quote: "The resume review was from a recruiter who specialises in inclusive hiring. She knew exactly what language to use.", name: "Priya K.", role: "Recent grad · Bangalore" },
 ]
 
 export default function Index() {
   const { user, loading } = useAuthRedirect()
   const featuredMentors = useFeaturedMentors()
-  const carouselRef = React.useRef<HTMLDivElement>(null)
 
   if (loading) {
     return <div className="flex min-h-screen items-center justify-center"><span className="text-muted-foreground">Loading…</span></div>
   }
-
-  // Logged-in mentees see their home page
-  if (user) {
-    return <MenteeHome />
-  }
-
-  const scrollCarousel = (dir: number) => {
-    carouselRef.current?.scrollBy({ left: dir * 300, behavior: "smooth" })
-  }
+  if (user) return <MenteeHome />
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-screen flex-col bg-background">
       <LandingNav />
 
-      {/* ── HERO ── */}
-      <section className="bg-secondary min-h-[100vh] md:min-h-screen flex items-center pt-16" aria-labelledby="hero-heading">
-        <div className="mx-auto max-w-7xl px-4 py-16 md:py-24 grid md:grid-cols-2 gap-12 items-center">
-          <div>
-            <h1 id="hero-heading" className="text-4xl md:text-5xl lg:text-6xl font-extrabold text-foreground leading-tight mb-6">
-              Mentorship built for your journey.
-              <br />
-              <span className="text-primary">Not as an afterthought.</span>
-            </h1>
-            <p className="text-lg text-muted-foreground mb-8 max-w-xl">
-              AbleBridge connects people with disabilities to mentors who truly get it — for career growth, job search support, skill building, and beyond.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-3 mb-6">
-              <Link to="/register?role=mentee">
-                <Button variant="primary" size="lg" className="w-full sm:w-auto">Find My Mentor →</Button>
-              </Link>
-              <Link to="/register?role=mentor">
-                <Button variant="secondary" size="lg" className="w-full sm:w-auto">Become a Mentor</Button>
-              </Link>
-            </div>
-            <p className="text-sm text-muted-foreground mb-4">
-              Free to browse · No commitment · Built with the community, for the community
-            </p>
-            <div
-              className="inline-flex items-center gap-2 bg-secondary rounded-full px-4 py-2 text-xs font-medium text-secondary-foreground border border-border"
-              aria-label="AbleBridge meets WCAG 2.1 Level AA accessibility standards"
-            >
-              <CheckCircle className="h-4 w-4 text-success" aria-hidden="true" />
-              WCAG 2.1 AA Compliant
-            </div>
+      {/* ── HERO BENTO ── */}
+      <section className="pt-24 pb-12 md:pt-28 md:pb-16" aria-labelledby="hero-heading">
+        <div className="mx-auto max-w-7xl px-4">
+          {/* eyebrow */}
+          <div className="flex items-center gap-2 mb-6">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground">
+              <Sparkles className="h-3 w-3" aria-hidden="true" /> Built with the disability community, since 2024
+            </span>
           </div>
-          <div className="flex justify-center">
-            <img
-              src={heroImg}
-              alt="Two people in a mentorship conversation"
-              className="w-full max-w-md"
-              width={500}
-              height={500}
-              loading="eager"
-            />
+
+          <div className="grid grid-cols-12 gap-4 md:gap-5">
+            {/* Main headline cell */}
+            <div className="col-span-12 lg:col-span-7 rounded-3xl bg-secondary p-8 md:p-12 flex flex-col justify-between min-h-[420px]">
+              <div>
+                <h1 id="hero-heading" className="font-display text-[2.5rem] leading-[1.05] md:text-6xl lg:text-7xl font-extrabold text-foreground mb-6">
+                  Mentorship that<br />
+                  <span className="italic font-light text-primary">actually</span> gets you.
+                </h1>
+                <p className="text-base md:text-lg text-muted-foreground max-w-lg mb-8">
+                  AbleBridge pairs you with mentors who share your lived experience — disability, neurodivergence, chronic illness — or the specialist expertise you need to move forward.
+                </p>
+              </div>
+              <div className="flex flex-col sm:flex-row gap-3">
+                <Link to="/register?role=mentee">
+                  <Button variant="primary" size="lg" className="w-full sm:w-auto">
+                    Find my mentor <ArrowRight className="h-4 w-4" />
+                  </Button>
+                </Link>
+                <Link to="/discover">
+                  <Button variant="ghost" size="lg" className="w-full sm:w-auto">Browse mentors</Button>
+                </Link>
+              </div>
+            </div>
+
+            {/* Hero portrait */}
+            <div className="col-span-12 lg:col-span-5 rounded-3xl overflow-hidden relative min-h-[420px] bg-muted">
+              <img
+                src={heroMentee}
+                alt="A young woman with a hearing aid smiles during a video mentorship session"
+                className="absolute inset-0 h-full w-full object-cover"
+                width={1024}
+                height={1280}
+                loading="eager"
+                fetchPriority="high"
+              />
+              <div className="absolute bottom-4 left-4 right-4 bg-background/95 backdrop-blur rounded-2xl p-4 flex items-center gap-3">
+                <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">
+                  <Heart className="h-5 w-5 text-primary" aria-hidden="true" />
+                </div>
+                <div className="text-sm">
+                  <p className="font-semibold text-foreground leading-tight">"She just got it."</p>
+                  <p className="text-muted-foreground text-xs">Maya, first session with her mentor</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Stat: members */}
+            <div className="col-span-6 lg:col-span-3 rounded-3xl bg-primary text-primary-foreground p-6 flex flex-col justify-between">
+              <Users className="h-6 w-6" aria-hidden="true" />
+              <div>
+                <p className="font-display text-4xl md:text-5xl font-extrabold leading-none">2,400+</p>
+                <p className="text-sm text-primary-foreground/80 mt-2">members across 32 countries</p>
+              </div>
+            </div>
+
+            {/* Stat: avg rating */}
+            <div className="col-span-6 lg:col-span-3 rounded-3xl bg-background border border-border p-6 flex flex-col justify-between">
+              <div className="flex gap-0.5" aria-label="4.9 out of 5 stars">
+                {[0,1,2,3,4].map(i => <Star key={i} className="h-4 w-4 fill-primary text-primary" aria-hidden="true" />)}
+              </div>
+              <div>
+                <p className="font-display text-4xl md:text-5xl font-extrabold text-foreground leading-none">4.9</p>
+                <p className="text-sm text-muted-foreground mt-2">average session rating</p>
+              </div>
+            </div>
+
+            {/* WCAG card */}
+            <div className="col-span-12 lg:col-span-3 rounded-3xl bg-foreground text-background p-6 flex flex-col justify-between">
+              <Accessibility className="h-6 w-6" aria-hidden="true" />
+              <div>
+                <p className="font-display text-lg font-bold leading-tight">WCAG 2.1 AA</p>
+                <p className="text-sm text-background/70 mt-1">Screen-reader tested. Keyboard-first. Always.</p>
+              </div>
+            </div>
+
+            {/* Mini quote */}
+            <div className="col-span-12 lg:col-span-3 rounded-3xl bg-secondary p-6 flex flex-col justify-between">
+              <Quote className="h-6 w-6 text-primary" aria-hidden="true" />
+              <p className="text-sm text-foreground italic leading-relaxed">
+                "The first place online I haven't had to explain my disability before being heard."
+              </p>
+            </div>
           </div>
         </div>
       </section>
 
       {/* ── HOW IT WORKS ── */}
-      <section id="how-it-works" className="bg-background py-20" aria-labelledby="hiw-heading">
-        <div className="mx-auto max-w-7xl px-4 text-center">
-          <h2 id="hiw-heading" className="text-3xl font-bold text-foreground mb-3">Finding your mentor is simple.</h2>
-          <p className="text-muted-foreground mb-12 max-w-xl mx-auto">No complicated setup. No confusing dashboards. Just help when you need it.</p>
-          <div className="grid md:grid-cols-3 gap-8 relative">
-            {/* Decorative connectors */}
-            <div className="hidden md:block absolute top-12 left-1/3 w-1/3 border-t-2 border-dashed border-border" aria-hidden="true" />
-            <div className="hidden md:block absolute top-12 right-0 w-1/3 border-t-2 border-dashed border-border" aria-hidden="true" />
-            {[
-              { icon: Search, num: "1", title: "Browse mentors who understand your journey", desc: "Filter by expertise, disability experience, and service type" },
-              { icon: Calendar, num: "2", title: "Pick the service that fits your need right now", desc: "Resume review, interview prep, career chat, job search strategy — you choose" },
-              { icon: TrendingUp, num: "3", title: "Book, meet, and grow at your own pace", desc: "Free and paid options. Async or live. Everything is flexible." },
-            ].map((step) => (
-              <div key={step.num} className="flex flex-col items-center">
-                <div className="relative mb-4">
-                  <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-secondary">
-                    <step.icon className="h-7 w-7 text-primary" aria-hidden="true" />
-                  </div>
-                  <span className="absolute -top-2 -right-2 flex h-7 w-7 items-center justify-center rounded-full bg-primary text-primary-foreground text-xs font-bold">{step.num}</span>
-                </div>
-                <h3 className="font-semibold text-foreground mb-2">{step.title}</h3>
-                <p className="text-sm text-muted-foreground max-w-xs">{step.desc}</p>
-              </div>
-            ))}
-          </div>
-          <Link to="/discover" className="mt-10 inline-block">
-            <Button variant="secondary" size="lg">Start Browsing Mentors →</Button>
-          </Link>
-        </div>
-      </section>
-
-      {/* ── SERVICES SHOWCASE ── */}
-      <section id="services" className="bg-surface-alt py-20" aria-labelledby="services-heading">
+      <section id="how-it-works" className="py-20 md:py-28" aria-labelledby="hiw-heading">
         <div className="mx-auto max-w-7xl px-4">
-          <h2 id="services-heading" className="text-3xl font-bold text-foreground text-center mb-10">Whatever you need, there's a service for it.</h2>
-          {/* Desktop grid, mobile carousel */}
-          <div className="hidden md:grid md:grid-cols-3 gap-6">
-            {services.map((s) => (
-              <div key={s.title} className="bg-background rounded-xl border border-border shadow-sm p-6">
-                <s.icon className="h-10 w-10 text-primary mb-4" aria-hidden="true" />
-                <h3 className="font-semibold text-foreground mb-2">{s.title}</h3>
-                <p className="text-sm text-muted-foreground mb-3">{s.desc}</p>
-                <Badge variant="secondary" className="text-xs">{s.price}</Badge>
+          <div className="max-w-2xl mb-12">
+            <p className="text-sm font-medium text-primary uppercase tracking-wider mb-3">How it works</p>
+            <h2 id="hiw-heading" className="font-display text-3xl md:text-5xl font-bold text-foreground">
+              Three steps. No labyrinth.
+            </h2>
+            <p className="text-muted-foreground mt-4 text-lg">
+              We've sat through the confusing onboarding flows too. Here, you're talking to a real person before the week is out.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-3 gap-4">
+            {[
+              { num: "01", icon: Search, title: "Find someone who's been where you are", desc: "Filter by lived experience, profession, language, or the service you need. Every mentor sets their own community statement." },
+              { num: "02", icon: Calendar, title: "Pick a service that fits this week", desc: "A 15-minute intro, a written resume review, a full strategy session. Pay as you go — no subscriptions." },
+              { num: "03", icon: MessageSquare, title: "Meet — and message after", desc: "Live video with captions, or async written feedback. Direct messaging unlocks once you've booked, so your inbox stays calm." },
+            ].map((step) => (
+              <div key={step.num} className="group rounded-3xl border border-border bg-background p-7 hover:border-primary/40 transition-colors">
+                <div className="flex items-center justify-between mb-8">
+                  <span className="font-display text-5xl font-extrabold text-secondary-foreground/30">{step.num}</span>
+                  <div className="h-11 w-11 rounded-2xl bg-secondary flex items-center justify-center group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
+                    <step.icon className="h-5 w-5 text-primary group-hover:text-primary-foreground" aria-hidden="true" />
+                  </div>
+                </div>
+                <h3 className="font-display text-xl font-bold text-foreground mb-2">{step.title}</h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">{step.desc}</p>
               </div>
             ))}
-          </div>
-          <div className="md:hidden relative" role="region" aria-label="Service types carousel">
-            <div ref={carouselRef} className="flex gap-4 overflow-x-auto snap-x snap-mandatory pb-4 scrollbar-none" onKeyDown={(e) => { if (e.key === "ArrowRight") scrollCarousel(1); if (e.key === "ArrowLeft") scrollCarousel(-1) }} tabIndex={0}>
-              {services.map((s) => (
-                <div key={s.title} className="bg-background rounded-xl border border-border shadow-sm p-6 min-w-[260px] snap-start flex-shrink-0">
-                  <s.icon className="h-10 w-10 text-primary mb-4" aria-hidden="true" />
-                  <h3 className="font-semibold text-foreground mb-2">{s.title}</h3>
-                  <p className="text-sm text-muted-foreground mb-3">{s.desc}</p>
-                  <Badge variant="secondary" className="text-xs">{s.price}</Badge>
-                </div>
-              ))}
-            </div>
-            <div className="flex justify-center gap-2 mt-2">
-              <button onClick={() => scrollCarousel(-1)} className="h-10 w-10 rounded-full bg-background border border-border flex items-center justify-center" aria-label="Previous">
-                <ChevronLeft className="h-4 w-4" />
-              </button>
-              <button onClick={() => scrollCarousel(1)} className="h-10 w-10 rounded-full bg-background border border-border flex items-center justify-center" aria-label="Next">
-                <ChevronRight className="h-4 w-4" />
-              </button>
-            </div>
           </div>
         </div>
       </section>
 
-      {/* ── WHY ABLEBRIDGE ── */}
-      <section className="bg-background py-20" aria-labelledby="why-heading">
-        <div className="mx-auto max-w-4xl px-4">
-          <h2 id="why-heading" className="text-3xl font-bold text-foreground text-center mb-10">Built different. Because you deserve better.</h2>
-          <div className="grid md:grid-cols-2 gap-6">
-            <div className="rounded-xl border border-border bg-muted p-6">
-              <h3 className="font-semibold text-muted-foreground mb-4 flex items-center gap-2">
-                <XIcon className="h-4 w-4" aria-hidden="true" /> Other platforms
-              </h3>
-              <ul className="space-y-3">
-                {otherPlatform.map((item) => (
-                  <li key={item} className="flex items-start gap-2 text-sm text-muted-foreground">
-                    <XIcon className="h-4 w-4 mt-0.5 flex-shrink-0 text-error" aria-hidden="true" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
+      {/* ── SERVICES BENTO ── */}
+      <section id="services" className="py-20 md:py-28 bg-surface-alt">
+        <div className="mx-auto max-w-7xl px-4">
+          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-12">
+            <div className="max-w-xl">
+              <p className="text-sm font-medium text-primary uppercase tracking-wider mb-3">Services</p>
+              <h2 className="font-display text-3xl md:text-5xl font-bold text-foreground">
+                Pay for what you actually need.
+              </h2>
             </div>
-            <div className="rounded-xl border-2 border-primary bg-secondary p-6">
-              <h3 className="font-semibold text-primary mb-4 flex items-center gap-2">
-                <CheckCircle className="h-4 w-4" aria-hidden="true" /> AbleBridge
-              </h3>
-              <ul className="space-y-3">
-                {ableBridge.map((item) => (
-                  <li key={item} className="flex items-start gap-2 text-sm text-foreground">
-                    <CheckCircle className="h-4 w-4 mt-0.5 flex-shrink-0 text-success" aria-hidden="true" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </div>
+            <p className="text-muted-foreground md:text-right md:max-w-sm">
+              No retainers. No "premium tiers". Mentors set their own prices and a free intro is always an option.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4">
+            {services.map((s, i) => (
+              <div
+                key={s.title}
+                className={`rounded-3xl p-6 border border-border bg-background flex flex-col justify-between min-h-[180px] ${i === 0 ? "md:col-span-1 bg-primary text-primary-foreground border-primary" : ""}`}
+              >
+                <s.icon className={`h-7 w-7 ${i === 0 ? "text-primary-foreground" : "text-primary"}`} aria-hidden="true" />
+                <div className="mt-6">
+                  <h3 className={`font-display text-lg font-bold mb-1 ${i === 0 ? "text-primary-foreground" : "text-foreground"}`}>{s.title}</h3>
+                  <p className={`text-sm mb-3 ${i === 0 ? "text-primary-foreground/80" : "text-muted-foreground"}`}>{s.desc}</p>
+                  <span className={`text-xs font-medium ${i === 0 ? "text-primary-foreground" : "text-primary"}`}>{s.price}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── STORY / WHY ── */}
+      <section className="py-20 md:py-28">
+        <div className="mx-auto max-w-7xl px-4 grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
+          <div className="order-2 lg:order-1 rounded-3xl overflow-hidden aspect-[4/5] lg:aspect-auto lg:h-[560px]">
+            <img
+              src={connectionImg}
+              alt="Two people holding hands across a sunlit table during a coffee conversation"
+              className="h-full w-full object-cover"
+              width={1280}
+              height={832}
+              loading="lazy"
+            />
+          </div>
+          <div className="order-1 lg:order-2">
+            <p className="text-sm font-medium text-primary uppercase tracking-wider mb-3">Why we built this</p>
+            <h2 className="font-display text-3xl md:text-5xl font-bold text-foreground mb-6 leading-[1.1]">
+              You've explained your disability enough times.
+            </h2>
+            <p className="text-lg text-muted-foreground mb-8 leading-relaxed">
+              On most platforms, you're matched with a generalist who treats your access needs as an edge case. Here, your mentor either lives the same reality, or has spent their career inside it.
+            </p>
+            <ul className="space-y-4">
+              {[
+                { t: "Mentors verified for lived experience or specialist expertise", d: "Self-disclosed, then reviewed by our community team." },
+                { t: "Accessibility built into every screen", d: "Captions, transcripts, screen-reader paths, font and contrast controls." },
+                { t: "Direct messaging only after a confirmed booking", d: "No cold DMs. Your inbox stays a safe space." },
+                { t: "A 10% platform fee — that's it", d: "Mentors keep 90%. No surprise charges, ever." },
+              ].map(item => (
+                <li key={item.t} className="flex gap-3">
+                  <CheckCircle className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" aria-hidden="true" />
+                  <div>
+                    <p className="font-semibold text-foreground">{item.t}</p>
+                    <p className="text-sm text-muted-foreground">{item.d}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>
 
       {/* ── FEATURED MENTORS ── */}
-      <section className="bg-secondary py-20" aria-labelledby="mentors-heading">
-        <div className="mx-auto max-w-7xl px-4 text-center">
-          <h2 id="mentors-heading" className="text-3xl font-bold text-foreground mb-2">Meet some of our mentors.</h2>
-          <p className="text-muted-foreground mb-10">Real professionals. Real experience. Real community.</p>
-          <div className="grid md:grid-cols-3 gap-6 mb-10">
+      <section className="py-20 md:py-28 bg-secondary">
+        <div className="mx-auto max-w-7xl px-4">
+          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-12">
+            <div>
+              <p className="text-sm font-medium text-primary uppercase tracking-wider mb-3">Featured mentors</p>
+              <h2 className="font-display text-3xl md:text-5xl font-bold text-foreground">Real people. Real stories.</h2>
+            </div>
+            <Link to="/discover" className="text-sm font-medium text-primary hover:underline inline-flex items-center gap-1">
+              See all mentors <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+
+          <div className="grid md:grid-cols-3 gap-4 md:gap-5">
             {(featuredMentors.length > 0 ? featuredMentors : [null, null, null]).map((m, i) => (
-              <div key={m?.user_id || i} className="bg-background rounded-xl shadow-sm border border-border p-6 text-left">
+              <div key={m?.user_id || i} className="bg-background rounded-3xl border border-border p-6 flex flex-col">
                 {m ? (
                   <>
-                    <div className="flex items-center gap-3 mb-3">
-                      <div className="h-16 w-16 rounded-full bg-secondary flex items-center justify-center overflow-hidden">
-                        {m.avatar_url ? <img src={m.avatar_url} alt="" className="h-full w-full object-cover" /> : <span className="text-2xl font-bold text-primary">{(m.full_name || "M")[0]}</span>}
+                    <div className="flex items-start gap-3 mb-4">
+                      <div className="h-14 w-14 rounded-2xl bg-secondary flex items-center justify-center overflow-hidden flex-shrink-0">
+                        {m.avatar_url
+                          ? <img src={m.avatar_url} alt="" className="h-full w-full object-cover" />
+                          : <span className="text-xl font-bold text-primary">{(m.full_name || "M")[0]}</span>}
                       </div>
-                      <div>
-                        <h3 className="font-semibold text-foreground flex items-center gap-1">
+                      <div className="min-w-0">
+                        <h3 className="font-display font-bold text-foreground flex items-center gap-1 truncate">
                           {m.full_name || m.username}
-                          {m.verified && <CheckCircle className="h-4 w-4 text-primary" />}
+                          {m.verified && <ShieldCheck className="h-4 w-4 text-primary flex-shrink-0" />}
                         </h3>
-                        <p className="text-sm text-muted-foreground line-clamp-1">{m.headline}</p>
+                        <p className="text-xs text-muted-foreground line-clamp-2 mt-0.5">{m.headline}</p>
                       </div>
                     </div>
-                    {m.community_statement && <Badge variant="secondary" className="text-xs mb-2">{m.community_statement.slice(0, 50)}</Badge>}
-                    <div className="flex items-center gap-1 text-sm text-muted-foreground mb-3">
-                      <Star className="h-4 w-4 text-warning" />
-                      {m.average_rating ? `${m.average_rating.toFixed(1)} (${m.review_count})` : "New mentor"}
+                    {m.community_statement && (
+                      <p className="text-sm text-foreground italic mb-4 line-clamp-3">"{m.community_statement}"</p>
+                    )}
+                    <div className="mt-auto flex items-center justify-between pt-4 border-t border-border">
+                      <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                        <Star className="h-3.5 w-3.5 fill-primary text-primary" />
+                        {m.average_rating ? `${m.average_rating.toFixed(1)} · ${m.review_count} reviews` : "New mentor"}
+                      </div>
+                      <Link to={`/mentor/${m.username}`} className="text-sm font-medium text-primary hover:underline">View →</Link>
                     </div>
-                    <Link to={`/mentor/${m.username}`}><Button variant="secondary" size="sm" className="w-full">View Profile</Button></Link>
                   </>
                 ) : (
-                  <div className="flex flex-col items-center justify-center py-8 text-muted-foreground">
-                    <div className="h-16 w-16 rounded-full bg-muted mb-3" />
+                  <div className="flex flex-col items-center justify-center py-10 text-muted-foreground">
+                    <div className="h-14 w-14 rounded-2xl bg-muted mb-3" />
                     <p className="text-sm font-medium">Coming soon</p>
                   </div>
                 )}
               </div>
             ))}
           </div>
-          <Link to="/discover"><Button variant="primary" size="lg">Browse all mentors →</Button></Link>
+        </div>
+      </section>
+
+      {/* ── TESTIMONIALS BENTO ── */}
+      <section className="py-20 md:py-28">
+        <div className="mx-auto max-w-7xl px-4">
+          <div className="max-w-2xl mb-12">
+            <p className="text-sm font-medium text-primary uppercase tracking-wider mb-3">In their words</p>
+            <h2 className="font-display text-3xl md:text-5xl font-bold text-foreground">
+              The change is small at first. Then it isn't.
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-12 gap-4 md:gap-5">
+            {testimonials.map((t, i) => (
+              <div
+                key={t.name}
+                className={`rounded-3xl p-7 md:p-8 flex flex-col justify-between ${
+                  i === 0 ? "col-span-12 md:col-span-7 bg-primary text-primary-foreground min-h-[280px]" :
+                  i === 1 ? "col-span-12 md:col-span-5 bg-secondary min-h-[280px]" :
+                  "col-span-12 md:col-span-12 bg-foreground text-background"
+                }`}
+              >
+                <Quote className={`h-8 w-8 mb-4 ${i === 0 ? "text-primary-foreground/40" : i === 1 ? "text-primary/40" : "text-background/30"}`} aria-hidden="true" />
+                <p className={`text-lg md:text-xl font-display leading-snug mb-6 ${i === 2 ? "max-w-3xl" : ""}`}>
+                  "{t.quote}"
+                </p>
+                <p className={`text-sm font-medium ${i === 0 ? "text-primary-foreground/80" : i === 1 ? "text-muted-foreground" : "text-background/70"}`}>
+                  — {t.name}, <span className="font-normal">{t.role}</span>
+                </p>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
       {/* ── FOR MENTORS ── */}
-      <section className="bg-[#1A1A2E] text-white py-20" aria-labelledby="for-mentors-heading">
+      <section className="py-20 md:py-28 bg-surface-alt" aria-labelledby="for-mentors-heading">
         <div className="mx-auto max-w-7xl px-4">
-          <div className="grid md:grid-cols-2 gap-12 mb-12">
-            <div>
-              <h3 className="text-2xl font-bold mb-4">Share your journey. Build your impact.</h3>
-              <p className="text-white/70 mb-6">You've navigated career challenges that most people will never understand. Your experience is exactly what someone else needs right now.</p>
-              <ul className="space-y-3">
-                {["Set your own services, prices, and schedule", "Accept only the bookings that fit your time", "Build a reputation in the community that knows you"].map(t => (
-                  <li key={t} className="flex items-start gap-2 text-sm"><CheckCircle className="h-4 w-4 mt-0.5 text-success flex-shrink-0" />{t}</li>
+          <div className="grid lg:grid-cols-12 gap-4 md:gap-5">
+            <div className="lg:col-span-5 rounded-3xl overflow-hidden aspect-square lg:aspect-auto">
+              <img
+                src={mentorPortrait}
+                alt="A mentor working at his desk in warm afternoon light"
+                className="h-full w-full object-cover"
+                width={1024}
+                height={1024}
+                loading="lazy"
+              />
+            </div>
+            <div className="lg:col-span-7 rounded-3xl bg-foreground text-background p-8 md:p-12 flex flex-col justify-center">
+              <p className="text-sm font-medium text-background/60 uppercase tracking-wider mb-3" id="for-mentors-heading">Become a mentor</p>
+              <h2 className="font-display text-3xl md:text-5xl font-bold mb-6 leading-tight">
+                Your experience is<br />the curriculum.
+              </h2>
+              <p className="text-background/70 text-lg mb-8 max-w-lg">
+                Set your own rates, your own hours, and the services you actually want to offer. We handle scheduling, payments, and the boring parts.
+              </p>
+              <div className="grid sm:grid-cols-3 gap-6 mb-8">
+                {[
+                  { stat: "90%", label: "of every booking, paid weekly" },
+                  { stat: "48h", label: "average time to first booking" },
+                  { stat: "0", label: "subscription fees, ever" },
+                ].map(s => (
+                  <div key={s.label}>
+                    <p className="font-display text-3xl md:text-4xl font-extrabold text-background">{s.stat}</p>
+                    <p className="text-sm text-background/60 mt-1">{s.label}</p>
+                  </div>
                 ))}
-              </ul>
-            </div>
-            <div>
-              <h3 className="text-2xl font-bold mb-4">Your expertise changes lives.</h3>
-              <p className="text-white/70 mb-6">Whether you're a disability employment consultant, HR professional, occupational therapist, or inclusion advocate — your skills are needed here.</p>
-              <ul className="space-y-3">
-                {["Reach people who need your specialist knowledge", "Offer free intro sessions to build trust", "Make a tangible difference in someone's career"].map(t => (
-                  <li key={t} className="flex items-start gap-2 text-sm"><CheckCircle className="h-4 w-4 mt-0.5 text-success flex-shrink-0" />{t}</li>
-                ))}
-              </ul>
-            </div>
-          </div>
-          <div className="text-center" id="for-mentors-heading">
-            <Link to="/register?role=mentor">
-              <Button size="lg" className="bg-white text-[#1A1A2E] hover:bg-white/90">Apply to Mentor →</Button>
-            </Link>
-            <p className="text-white/60 text-sm mt-4">Join hundreds of mentors already making a difference.</p>
-          </div>
-        </div>
-      </section>
-
-      {/* ── TESTIMONIALS ── */}
-      <section className="bg-background py-20" aria-labelledby="trust-heading">
-        <div className="mx-auto max-w-7xl px-4">
-          <h2 id="trust-heading" className="text-3xl font-bold text-foreground text-center mb-10">Trusted by the community.</h2>
-          <div className="grid md:grid-cols-3 gap-6 mb-12">
-            {testimonials.map((t) => (
-              <div key={t.name} className="rounded-xl border border-border p-6">
-                <span className="text-4xl text-primary leading-none" aria-hidden="true">"</span>
-                <p className="text-sm text-foreground mb-4">{t.quote}</p>
-                <p className="text-sm font-medium text-muted-foreground">— {t.name}, {t.role}</p>
               </div>
-            ))}
-          </div>
-          <div className="text-center">
-            <p className="text-xs text-muted-foreground mb-4 uppercase tracking-wider">In partnership with disability organisations worldwide</p>
-            <div className="flex flex-wrap justify-center gap-4">
-              {Array.from({ length: 6 }).map((_, i) => (
-                <div key={i} className="h-12 w-28 rounded-lg bg-muted flex items-center justify-center">
-                  <span className="text-xs text-muted-foreground">Partner</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── ACCESSIBILITY COMMITMENT ── */}
-      <section className="bg-primary py-20" aria-labelledby="a11y-heading">
-        <div className="mx-auto max-w-2xl px-4 text-center text-primary-foreground">
-          <h2 id="a11y-heading" className="text-3xl font-bold mb-8">Accessibility isn't a feature. It's who we are.</h2>
-          <div className="grid gap-6 text-left mb-8">
-            {[
-              { icon: CheckCircle, title: "WCAG 2.1 AA Certified", desc: "Every screen, every interaction — built to the highest accessibility standard." },
-              { icon: Volume2, title: "Screen Reader Optimised", desc: "Fully compatible with NVDA, JAWS, VoiceOver, and TalkBack." },
-              { icon: Palette, title: "Customisable for Every User", desc: "Adjust font size, contrast, motion, and font face to suit your needs." },
-            ].map((p) => (
-              <div key={p.title} className="flex gap-4">
-                <p.icon className="h-6 w-6 flex-shrink-0 mt-0.5" aria-hidden="true" />
-                <div>
-                  <h3 className="font-semibold mb-1">{p.title}</h3>
-                  <p className="text-sm text-primary-foreground/80">{p.desc}</p>
-                </div>
+              <div>
+                <Link to="/register?role=mentor">
+                  <Button size="lg" className="bg-background text-foreground hover:bg-background/90">
+                    Apply to mentor <ArrowRight className="h-4 w-4" />
+                  </Button>
+                </Link>
               </div>
-            ))}
-          </div>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link to="/accessibility" className="text-sm underline text-primary-foreground hover:text-primary-foreground/80">
-              Read our full Accessibility Statement →
-            </Link>
-            <a href="mailto:accessibility@ablebridge.com" className="text-sm underline text-primary-foreground hover:text-primary-foreground/80">
-              Found an issue? Tell us →
-            </a>
+            </div>
           </div>
         </div>
       </section>
 
       {/* ── FINAL CTA ── */}
-      <section className="bg-background py-20 text-center" aria-labelledby="cta-heading">
-        <div className="mx-auto max-w-xl px-4">
-          <h2 id="cta-heading" className="text-3xl font-bold text-foreground mb-3">Ready to find your mentor?</h2>
-          <p className="text-muted-foreground mb-8">It takes 2 minutes to sign up. Browsing is always free.</p>
-          <Link to="/register?role=mentee">
-            <Button variant="primary" size="lg">Find My Mentor →</Button>
-          </Link>
-          <div className="mt-4">
-            <Link to="/register?role=mentor" className="text-sm text-primary hover:underline">
-              Or become a mentor →
+      <section className="py-20 md:py-28">
+        <div className="mx-auto max-w-4xl px-4 text-center">
+          <h2 className="font-display text-4xl md:text-6xl font-extrabold text-foreground mb-6 leading-[1.05]">
+            Your first conversation<br />
+            <span className="italic font-light text-primary">is free.</span>
+          </h2>
+          <p className="text-muted-foreground text-lg mb-8 max-w-xl mx-auto">
+            Two minutes to sign up. No payment to browse. The mentor who finally gets it is probably already on this platform.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-3 justify-center">
+            <Link to="/register?role=mentee">
+              <Button variant="primary" size="lg">Find my mentor <ArrowRight className="h-4 w-4" /></Button>
+            </Link>
+            <Link to="/register?role=mentor">
+              <Button variant="ghost" size="lg">Become a mentor</Button>
             </Link>
           </div>
         </div>

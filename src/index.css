@@ -145,7 +145,12 @@
 
   body {
     @apply bg-background text-foreground;
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-family: 'Figtree', 'Inter', system-ui, -apple-system, sans-serif;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: 'Outfit', 'Figtree', system-ui, sans-serif;
+    letter-spacing: -0.02em;
   }
 
   /* Global focus ring */
