@@ -14,19 +14,19 @@
   :root {
     --font-scale: 1;
 
-    /* Brand tokens */
-    --color-brand: 238 29% 50%;
-    --color-brand-dark: 239 39% 40%;
-    --color-brand-light: 243 47% 94%;
-    --color-brand-mid: 243 30% 70%;
-    --color-dark: 240 28% 14%;
-    --color-mid: 240 14% 39%;
-    --color-success: 149 62% 32%;
-    --color-warning: 24 100% 41%;
-    --color-error: 4 63% 46%;
-    --color-surface: 0 0% 100%;
-    --color-surface-alt: 249 100% 98%;
-    --color-border-brand: 244 34% 86%;
+    /* Brand tokens — warm terracotta + espresso on cream (unconventional, AA+) */
+    --color-brand: 14 62% 38%;
+    --color-brand-dark: 14 68% 28%;
+    --color-brand-light: 28 55% 92%;
+    --color-brand-mid: 16 45% 62%;
+    --color-dark: 24 28% 12%;
+    --color-mid: 24 14% 34%;
+    --color-success: 158 55% 28%;
+    --color-warning: 35 92% 38%;
+    --color-error: 358 68% 40%;
+    --color-surface: 38 40% 97%;
+    --color-surface-alt: 30 50% 94%;
+    --color-border-brand: 24 25% 84%;
 
     /* Map to shadcn tokens */
     --background: var(--color-surface);
