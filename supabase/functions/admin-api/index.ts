@@ -58,26 +58,17 @@ Deno.serve(async (req) => {
 
     switch (action) {
       case "get_stats": {
-        const [users, mentors, bookings, transactions, reports, refunds] = await Promise.all([
+        const [users, mentors, bookings, reports] = await Promise.all([
           adminClient.from("profiles").select("id, role, created_at, status", { count: "exact" }),
           adminClient.from("mentor_profiles").select("user_id, verified, total_sessions, average_rating", { count: "exact" }),
           adminClient.from("bookings").select("id, status, created_at, payment_status, scheduled_at", { count: "exact" }),
-          adminClient.from("transactions").select("id, amount_usd, platform_fee_usd, status, created_at"),
           adminClient.from("moderation_reports").select("id, status", { count: "exact" }).eq("status", "pending"),
-          adminClient.from("refund_requests").select("id", { count: "exact" }).eq("status", "pending"),
         ]);
 
         const now = new Date();
         const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
-        const monthAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
 
         const weekBookings = (bookings.data || []).filter(b => new Date(b.created_at) >= weekAgo);
-        const weekRevenue = (transactions.data || [])
-          .filter(t => t.status === "completed" && new Date(t.created_at) >= weekAgo)
-          .reduce((s, t) => s + (Number(t.amount_usd) || 0), 0);
-        const monthFees = (transactions.data || [])
-          .filter(t => t.status === "completed" && new Date(t.created_at) >= monthAgo)
-          .reduce((s, t) => s + (Number(t.platform_fee_usd) || 0), 0);
         const activeMentors = (mentors.data || []).filter(m => (m.total_sessions || 0) > 0).length;
 
         // Flagged reviews count
@@ -89,11 +80,11 @@ Deno.serve(async (req) => {
           total_mentors: mentors.count || 0,
           sessions_this_week: weekBookings.length,
           total_sessions: bookings.count || 0,
-          revenue_this_week: weekRevenue,
-          platform_fees_month: monthFees,
+          revenue_this_week: 0,
+          platform_fees_month: 0,
           open_reports: reports.count || 0,
           pending_verifications: (mentors.data || []).filter(m => !m.verified).length,
-          pending_refunds: refunds.count || 0,
+          pending_refunds: 0,
           flagged_reviews: flaggedReviews || 0,
         });
       }
@@ -125,13 +116,6 @@ Deno.serve(async (req) => {
         ]);
         // Mentor profile if exists
         const { data: mentorProfile } = await adminClient.from("mentor_profiles").select("*").eq("user_id", userId).maybeSingle();
-        // Transactions
-        const bookingIds = (bookings.data || []).map(b => b.id);
-        let transactions: any[] = [];
-        if (bookingIds.length > 0) {
-          const { data: txs } = await adminClient.from("transactions").select("*").in("booking_id", bookingIds);
-          transactions = txs || [];
-        }
 
         return json({
           profile: profile.data,
@@ -141,7 +125,7 @@ Deno.serve(async (req) => {
           reviews_received: reviewsReceived.data || [],
           goals: goals.data || [],
           conversations: conversations.data || [],
-          transactions,
+          transactions: [],
         });
       }
 
@@ -200,12 +184,11 @@ Deno.serve(async (req) => {
 
       case "get_booking_detail": {
         const bookingId = params.booking_id;
-        const [booking, notes, transaction, review, conversation] = await Promise.all([
+        const [booking, notes, review, conversation] = await Promise.all([
           adminClient.from("bookings")
             .select("*, services:service_id(title, type, price_usd, is_free, duration_minutes, delivery_format), mentee:mentee_id(full_name, avatar_url), mentor_profile:mentor_id(username, user_id)")
             .eq("id", bookingId).single(),
           adminClient.from("session_notes").select("*").eq("booking_id", bookingId).maybeSingle(),
-          adminClient.from("transactions").select("*").eq("booking_id", bookingId).maybeSingle(),
           adminClient.from("reviews").select("*").eq("booking_id", bookingId).maybeSingle(),
           adminClient.from("conversations").select("id, created_at").eq("booking_id", bookingId).maybeSingle(),
         ]);
@@ -220,58 +203,10 @@ Deno.serve(async (req) => {
           booking: booking.data,
           mentor_name: mentorName,
           notes: notes.data,
-          transaction: transaction.data,
+          transaction: null,
           review: review.data,
           conversation_id: conversation.data?.id || null,
         });
-      }
-
-      case "get_transactions": {
-        let query = adminClient.from("transactions")
-          .select("*, bookings:booking_id(mentee_id, mentor_id, service_id, status)")
-        if (params?.status && params.status !== "all") query = query.eq("status", params.status)
-        query = query.order("created_at", { ascending: false }).range(params?.offset || 0, (params?.offset || 0) + 24)
-        const { data } = await query
-
-        // Enrich with names
-        const enriched = [];
-        for (const tx of (data || [])) {
-          let menteeName = null, mentorName = null;
-          if (tx.bookings?.mentee_id) {
-            const { data: p } = await adminClient.from("profiles").select("full_name").eq("id", tx.bookings.mentee_id).single();
-            menteeName = p?.full_name;
-          }
-          if (tx.bookings?.mentor_id) {
-            const { data: p } = await adminClient.from("profiles").select("full_name").eq("id", tx.bookings.mentor_id).single();
-            mentorName = p?.full_name;
-          }
-          enriched.push({ ...tx, mentee_name: menteeName, mentor_name: mentorName });
-        }
-        return json({ transactions: enriched });
-      }
-
-      case "get_refund_requests": {
-        const { data } = await adminClient.from("refund_requests")
-          .select("*, profiles:mentee_id(full_name), bookings:booking_id(mentor_id, service_id, scheduled_at, status)")
-          .order("created_at", { ascending: false })
-        return json({ refunds: data || [] });
-      }
-
-      case "update_refund": {
-        await adminClient.from("refund_requests").update({
-          status: params.status,
-          admin_id: user.id,
-          admin_notes: params.notes || null,
-          resolved_at: new Date().toISOString(),
-        }).eq("id", params.refund_id);
-        await adminClient.from("admin_audit_logs").insert({
-          admin_id: user.id,
-          action_type: `refund_${params.status}`,
-          target_type: "transaction",
-          target_id: params.refund_id,
-          details: params.notes || null,
-        });
-        return json({ success: true });
       }
 
       case "get_reports": {
