@@ -170,61 +170,22 @@ export function BookingDrawer({ open, onClose, service, mentorId, mentorName, me
 
     try {
       const answersArr = questions.map((q, i) => ({ question: q.question, answer: answers[i] || "" }))
-      
-      if (service.is_free) {
-        // Free service: create booking directly
-        const result = await createBooking({
-          mentor_id: mentorId,
-          service_id: service.id,
-          scheduled_at: selectedSlot?.start.toISOString() || null,
-          duration_minutes: service.duration_minutes,
-          mentee_timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-          pre_booking_answers: answersArr,
-          mentee_accessibility_notes: accessNotes || undefined,
-          payment_status: "not_required",
-        })
 
-        if (result) {
-          setCreatedBooking({ id: result.id, ics_uid: result.ics_uid || crypto.randomUUID() })
-          setStep("success")
-        }
-      } else {
-        // Paid service: create booking in pending state then process payment
-        const result = await createBooking({
-          mentor_id: mentorId,
-          service_id: service.id,
-          scheduled_at: selectedSlot?.start.toISOString() || null,
-          duration_minutes: service.duration_minutes,
-          mentee_timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-          pre_booking_answers: answersArr,
-          mentee_accessibility_notes: accessNotes || undefined,
-          payment_status: "pending",
-        })
+      // Payments are disabled — every booking is confirmed for free.
+      const result = await createBooking({
+        mentor_id: mentorId,
+        service_id: service.id,
+        scheduled_at: selectedSlot?.start.toISOString() || null,
+        duration_minutes: service.duration_minutes,
+        mentee_timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        pre_booking_answers: answersArr,
+        mentee_accessibility_notes: accessNotes || undefined,
+        payment_status: "not_required",
+      })
 
-        if (result) {
-          // Call checkout function
-          const { data, error } = await supabase.functions.invoke("create-checkout-session", {
-            body: {
-              booking_id: result.id,
-              service_id: service.id,
-              mentor_id: mentorId,
-              return_url: `${window.location.origin}/booking/success`,
-            },
-          })
-
-          if (error) {
-            throw new Error(error.message)
-          }
-
-          if (data?.auto_confirmed) {
-            // For demo: skip Stripe and go to success
-            setCreatedBooking({ id: result.id, ics_uid: result.ics_uid || crypto.randomUUID() })
-            setStep("success")
-          } else if (data?.checkout_url) {
-            // In production: redirect to Stripe Checkout
-            window.location.href = data.checkout_url
-          }
-        }
+      if (result) {
+        setCreatedBooking({ id: result.id, ics_uid: result.ics_uid || crypto.randomUUID() })
+        setStep("success")
       }
     } catch (error) {
       console.error("Booking error:", error)
@@ -497,7 +458,7 @@ export function BookingDrawer({ open, onClose, service, mentorId, mentorName, me
                 <p>
                   <span className="text-muted-foreground">Price:</span>{" "}
                   <span className="font-medium text-foreground">
-                    {service.is_free ? "Free · No payment required" : `$${Number(service.price_usd).toFixed(2)}`}
+                    {service.is_free ? "Free · No payment required" : `$${Number(service.price_usd).toFixed(2)} · No payment collected`}
                   </span>
                 </p>
               </div>
@@ -508,7 +469,7 @@ export function BookingDrawer({ open, onClose, service, mentorId, mentorName, me
                 <ChevronLeft className="h-4 w-4 mr-1" /> Back
               </Button>
               <Button variant="primary" onClick={handleConfirm} disabled={submitting}>
-                {submitting ? "Confirming…" : service.is_free ? "Confirm Booking" : `Pay $${Number(service.price_usd).toFixed(0)} & Confirm`}
+                {submitting ? "Confirming…" : "Confirm Booking"}
               </Button>
             </div>
           </div>

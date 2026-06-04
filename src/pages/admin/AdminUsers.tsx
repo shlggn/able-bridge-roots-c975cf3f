@@ -297,18 +297,6 @@ export default function AdminUsers() {
                         ))}
                       </div>
                     )}
-                    {/* Transactions */}
-                    {(userDetail.transactions || []).length > 0 && (
-                      <div>
-                        <p className="text-xs font-semibold text-muted-foreground uppercase mb-1 flex items-center gap-1"><CreditCard className="h-3 w-3" /> Transactions</p>
-                        {userDetail.transactions.map((t: any) => (
-                          <div key={t.id} className="rounded-lg border border-border p-2 text-xs mb-1 flex justify-between">
-                            <span className="text-foreground">${Number(t.amount_usd || 0).toFixed(2)}</span>
-                            <Badge variant="outline" className="text-[10px]">{t.status}</Badge>
-                          </div>
-                        ))}
-                      </div>
-                    )}
                     {/* Mentor profile */}
                     {userDetail.mentor_profile && (
                       <div>
@@ -318,7 +306,7 @@ export default function AdminUsers() {
                           <p><span className="text-muted-foreground">Verified:</span> {userDetail.mentor_profile.verified ? "✓" : "✗"}</p>
                           <p><span className="text-muted-foreground">Sessions:</span> {userDetail.mentor_profile.total_sessions}</p>
                           <p><span className="text-muted-foreground">Rating:</span> {userDetail.mentor_profile.average_rating?.toFixed(1) || "—"} ({userDetail.mentor_profile.review_count || 0})</p>
-                          <p><span className="text-muted-foreground">Stripe:</span> {userDetail.mentor_profile.stripe_onboarding_complete ? "Connected" : "Not connected"}</p>
+                          
                           <p><span className="text-muted-foreground">Completeness:</span> {userDetail.mentor_profile.completeness_score}%</p>
                         </div>
                       </div>

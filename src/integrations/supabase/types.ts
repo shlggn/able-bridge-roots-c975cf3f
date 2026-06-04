@@ -545,12 +545,9 @@ export type Database = {
           max_weekly_bookings: number | null
           mentee_preference: string | null
           mentorship_style: string | null
-          payout_schedule: string | null
           response_time: string | null
           review_count: number | null
           search_vector: unknown
-          stripe_account_id: string | null
-          stripe_onboarding_complete: boolean | null
           timezone: string | null
           total_sessions: number | null
           updated_at: string | null
@@ -576,12 +573,9 @@ export type Database = {
           max_weekly_bookings?: number | null
           mentee_preference?: string | null
           mentorship_style?: string | null
-          payout_schedule?: string | null
           response_time?: string | null
           review_count?: number | null
           search_vector?: unknown
-          stripe_account_id?: string | null
-          stripe_onboarding_complete?: boolean | null
           timezone?: string | null
           total_sessions?: number | null
           updated_at?: string | null
@@ -607,12 +601,9 @@ export type Database = {
           max_weekly_bookings?: number | null
           mentee_preference?: string | null
           mentorship_style?: string | null
-          payout_schedule?: string | null
           response_time?: string | null
           review_count?: number | null
           search_vector?: unknown
-          stripe_account_id?: string | null
-          stripe_onboarding_complete?: boolean | null
           timezone?: string | null
           total_sessions?: number | null
           updated_at?: string | null
@@ -954,13 +945,6 @@ export type Database = {
             referencedRelation: "services"
             referencedColumns: ["id"]
           },
-          {
-            foreignKeyName: "package_credits_transaction_id_fkey"
-            columns: ["transaction_id"]
-            isOneToOne: false
-            referencedRelation: "transactions"
-            referencedColumns: ["id"]
-          },
         ]
       }
       platform_settings: {
@@ -1109,80 +1093,6 @@ export type Database = {
           years_experience?: string | null
         }
         Relationships: []
-      }
-      refund_requests: {
-        Row: {
-          admin_id: string | null
-          admin_notes: string | null
-          booking_id: string | null
-          created_at: string | null
-          id: string
-          mentee_id: string
-          notes: string | null
-          reason: string
-          resolved_at: string | null
-          status: string | null
-          stripe_refund_id: string | null
-          transaction_id: string | null
-        }
-        Insert: {
-          admin_id?: string | null
-          admin_notes?: string | null
-          booking_id?: string | null
-          created_at?: string | null
-          id?: string
-          mentee_id: string
-          notes?: string | null
-          reason: string
-          resolved_at?: string | null
-          status?: string | null
-          stripe_refund_id?: string | null
-          transaction_id?: string | null
-        }
-        Update: {
-          admin_id?: string | null
-          admin_notes?: string | null
-          booking_id?: string | null
-          created_at?: string | null
-          id?: string
-          mentee_id?: string
-          notes?: string | null
-          reason?: string
-          resolved_at?: string | null
-          status?: string | null
-          stripe_refund_id?: string | null
-          transaction_id?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "refund_requests_admin_id_fkey"
-            columns: ["admin_id"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "refund_requests_booking_id_fkey"
-            columns: ["booking_id"]
-            isOneToOne: false
-            referencedRelation: "bookings"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "refund_requests_mentee_id_fkey"
-            columns: ["mentee_id"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "refund_requests_transaction_id_fkey"
-            columns: ["transaction_id"]
-            isOneToOne: false
-            referencedRelation: "transactions"
-            referencedColumns: ["id"]
-          },
-        ]
       }
       reviews: {
         Row: {
@@ -1471,69 +1381,6 @@ export type Database = {
             columns: ["last_edited_by"]
             isOneToOne: false
             referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      transactions: {
-        Row: {
-          amount_usd: number | null
-          booking_id: string | null
-          created_at: string | null
-          discount_code_id: string | null
-          id: string
-          mentor_payout_released_at: string | null
-          mentor_payout_usd: number | null
-          payout_status: string | null
-          platform_fee_usd: number | null
-          status: string | null
-          stripe_checkout_session_id: string | null
-          stripe_payment_intent_id: string | null
-          stripe_transfer_id: string | null
-        }
-        Insert: {
-          amount_usd?: number | null
-          booking_id?: string | null
-          created_at?: string | null
-          discount_code_id?: string | null
-          id?: string
-          mentor_payout_released_at?: string | null
-          mentor_payout_usd?: number | null
-          payout_status?: string | null
-          platform_fee_usd?: number | null
-          status?: string | null
-          stripe_checkout_session_id?: string | null
-          stripe_payment_intent_id?: string | null
-          stripe_transfer_id?: string | null
-        }
-        Update: {
-          amount_usd?: number | null
-          booking_id?: string | null
-          created_at?: string | null
-          discount_code_id?: string | null
-          id?: string
-          mentor_payout_released_at?: string | null
-          mentor_payout_usd?: number | null
-          payout_status?: string | null
-          platform_fee_usd?: number | null
-          status?: string | null
-          stripe_checkout_session_id?: string | null
-          stripe_payment_intent_id?: string | null
-          stripe_transfer_id?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "transactions_booking_id_fkey"
-            columns: ["booking_id"]
-            isOneToOne: false
-            referencedRelation: "bookings"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "transactions_discount_code_id_fkey"
-            columns: ["discount_code_id"]
-            isOneToOne: false
-            referencedRelation: "discount_codes"
             referencedColumns: ["id"]
           },
         ]

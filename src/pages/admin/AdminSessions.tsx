@@ -175,24 +175,6 @@ export default function AdminSessions() {
 
               <Separator />
 
-              {/* Transaction */}
-              {detail.transaction && (
-                <div className="space-y-1">
-                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1"><CreditCard className="h-3.5 w-3.5" /> Transaction</p>
-                  <div className="grid grid-cols-2 gap-2 rounded-lg bg-muted p-3">
-                    <div><span className="text-muted-foreground">Amount:</span> <span className="text-foreground font-medium">${Number(detail.transaction.amount_usd || 0).toFixed(2)}</span></div>
-                    <div><span className="text-muted-foreground">Fee:</span> <span className="text-foreground">${Number(detail.transaction.platform_fee_usd || 0).toFixed(2)}</span></div>
-                    <div><span className="text-muted-foreground">Payout:</span> <span className="text-foreground">${Number(detail.transaction.mentor_payout_usd || 0).toFixed(2)}</span></div>
-                    <div><span className="text-muted-foreground">Status:</span> <Badge variant="outline">{detail.transaction.status}</Badge></div>
-                    {detail.transaction.stripe_payment_intent_id && (
-                      <div className="col-span-2"><span className="text-muted-foreground">Stripe PI:</span> <span className="font-mono text-xs text-foreground">{detail.transaction.stripe_payment_intent_id}</span></div>
-                    )}
-                    {detail.transaction.payout_status && (
-                      <div><span className="text-muted-foreground">Payout Status:</span> <Badge variant="outline">{detail.transaction.payout_status}</Badge></div>
-                    )}
-                  </div>
-                </div>
-              )}
 
               {/* Session Notes */}
               {detail.notes && (

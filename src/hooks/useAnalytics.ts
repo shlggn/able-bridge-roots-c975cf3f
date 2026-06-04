@@ -7,8 +7,6 @@ interface AnalyticsData {
   monthSessions: number
   averageRating: number | null
   reviewCount: number
-  totalEarnings: number
-  monthEarnings: number
   profileViews30d: number
   bookingConversion: number
   responseRate: number
@@ -51,17 +49,7 @@ export function useAnalytics(range: "30d" | "90d" | "all") {
         b.created_at && new Date(b.created_at) >= rangeStart
       )
 
-      // Transactions
-      const { data: txs } = await supabase
-        .from("transactions")
-        .select("mentor_payout_usd, created_at, booking_id")
-        .in("booking_id", allBookings.map(b => b.id))
-
-      const allTxs = txs || []
-      const totalEarnings = allTxs.reduce((s, t) => s + Number(t.mentor_payout_usd || 0), 0)
-      const monthEarnings = allTxs
-        .filter(t => t.created_at && new Date(t.created_at) >= monthAgo)
-        .reduce((s, t) => s + Number(t.mentor_payout_usd || 0), 0)
+      // (Earnings removed — payments disabled)
 
       // Reviews
       const { data: reviews } = await supabase
@@ -140,8 +128,6 @@ export function useAnalytics(range: "30d" | "90d" | "all") {
         monthSessions: completedMonth.length,
         averageRating: avgRating,
         reviewCount: allReviews.length,
-        totalEarnings,
-        monthEarnings,
         profileViews30d,
         bookingConversion,
         responseRate: 0, // Would need message tracking

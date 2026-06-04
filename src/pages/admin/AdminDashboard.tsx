@@ -140,17 +140,6 @@ export default function AdminDashboard() {
             </Button>
           </CardContent>
         </Card>
-        <Card className={(stats?.pending_refunds || 0) > 0 ? "border-[hsl(var(--color-warning))]/30" : ""}>
-          <CardContent className="p-4 flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-foreground">Pending Refunds</p>
-              <p className="text-2xl font-bold text-foreground">{stats?.pending_refunds || 0}</p>
-            </div>
-            <Button size="sm" variant="outline" onClick={() => navigate("/admin/refunds")}>
-              <RefreshCcw className="h-3.5 w-3.5 mr-1" /> Review
-            </Button>
-          </CardContent>
-        </Card>
         <Card className={(stats?.flagged_reviews || 0) > 0 ? "border-destructive/30" : ""}>
           <CardContent className="p-4 flex items-center justify-between">
             <div>
