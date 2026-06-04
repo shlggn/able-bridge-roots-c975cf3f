@@ -42,8 +42,6 @@ function TopNav() {
         { label: "My Services", path: "/mentor/services" },
         { label: "Availability", path: "/mentor/availability" },
         { label: "Schedule", path: "/mentor/schedule" },
-        { label: "Payouts", path: "/mentor/payouts" },
-        { label: "Billing", path: "/billing" },
       ]
       if (analyticsEnabled) {
         links.push({ label: "Analytics", path: "/mentor/analytics" })
@@ -58,7 +56,6 @@ function TopNav() {
       { label: "Sessions", path: "/sessions" },
       { label: "Messages", path: "/messages" },
       { label: "Saved", path: "/discover/saved" },
-      { label: "Billing", path: "/billing" },
     ]
     if (goalsEnabled) {
       links.push(

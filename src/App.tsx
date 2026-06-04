@@ -19,7 +19,7 @@ import MentorServices from "./pages/MentorServices";
 import ServiceForm from "./pages/ServiceForm";
 import MentorAvailability from "./pages/MentorAvailability";
 import MentorSchedule from "./pages/MentorSchedule";
-import MentorPayouts from "./pages/MentorPayouts";
+
 import MentorAnalytics from "./pages/MentorAnalytics";
 import MentorDiscounts from "./pages/MentorDiscounts";
 import MentorDashboard from "./pages/MentorDashboard";
@@ -28,9 +28,7 @@ import Discover from "./pages/Discover";
 import SavedMentors from "./pages/SavedMentors";
 import Sessions from "./pages/Sessions";
 import SessionNotes from "./pages/SessionNotes";
-import Billing from "./pages/Billing";
 import BookingSuccess from "./pages/BookingSuccess";
-import BookingCancelled from "./pages/BookingCancelled";
 import Messages from "./pages/Messages";
 import VideoRoom from "./pages/VideoRoom";
 import ReviewSession from "./pages/ReviewSession";
@@ -47,12 +45,10 @@ import AdminDashboard from "./pages/admin/AdminDashboard";
 import AdminUsers from "./pages/admin/AdminUsers";
 import AdminMentors from "./pages/admin/AdminMentors";
 import AdminSessions from "./pages/admin/AdminSessions";
-import AdminTransactions from "./pages/admin/AdminTransactions";
 import AdminModeration from "./pages/admin/AdminModeration";
 import AdminSettings from "./pages/admin/AdminSettings";
 import AdminAuditLog from "./pages/admin/AdminAuditLog";
 import AdminAnnouncements from "./pages/admin/AdminAnnouncements";
-import AdminRefunds from "./pages/admin/AdminRefunds";
 import AdminReviews from "./pages/admin/AdminReviews";
 import AdminServices from "./pages/admin/AdminServices";
 import Forbidden from "./pages/Forbidden";
@@ -86,7 +82,7 @@ const App = () => (
             <Route path="/mentor/services/:id/edit" element={<RequireAuth><ServiceForm /></RequireAuth>} />
             <Route path="/mentor/availability" element={<RequireAuth><MentorAvailability /></RequireAuth>} />
             <Route path="/mentor/schedule" element={<RequireAuth><MentorSchedule /></RequireAuth>} />
-            <Route path="/mentor/payouts" element={<RequireAuth><MentorPayouts /></RequireAuth>} />
+            
             <Route path="/mentor/analytics" element={<RequireAuth><MentorAnalytics /></RequireAuth>} />
             <Route path="/mentor/discounts" element={<RequireAuth><MentorDiscounts /></RequireAuth>} />
             <Route path="/mentor/dashboard" element={<RequireAuth><MentorDashboard /></RequireAuth>} />
@@ -96,9 +92,7 @@ const App = () => (
             <Route path="/discover/saved" element={<RequireAuth><SavedMentors /></RequireAuth>} />
             <Route path="/sessions" element={<RequireAuth><Sessions /></RequireAuth>} />
             <Route path="/sessions/:bookingId/notes" element={<RequireAuth><SessionNotes /></RequireAuth>} />
-            <Route path="/billing" element={<RequireAuth><Billing /></RequireAuth>} />
             <Route path="/booking/success" element={<RequireAuth><BookingSuccess /></RequireAuth>} />
-            <Route path="/booking/cancelled" element={<BookingCancelled />} />
             <Route path="/messages" element={<RequireAuth><Messages /></RequireAuth>} />
             <Route path="/session/:bookingId/room" element={<RequireAuth><VideoRoom /></RequireAuth>} />
             <Route path="/sessions/:bookingId/review" element={<RequireAuth><ReviewSession /></RequireAuth>} />
@@ -113,8 +107,6 @@ const App = () => (
               <Route path="users" element={<AdminUsers />} />
               <Route path="mentors" element={<AdminMentors />} />
               <Route path="sessions" element={<AdminSessions />} />
-              <Route path="transactions" element={<AdminTransactions />} />
-              <Route path="refunds" element={<AdminRefunds />} />
               <Route path="reviews" element={<AdminReviews />} />
               <Route path="services" element={<AdminServices />} />
               <Route path="moderation" element={<AdminModeration />} />

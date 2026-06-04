@@ -4,9 +4,9 @@ import { useAuth } from "@/contexts/AuthContext"
 import { useAdmin } from "@/hooks/useAdmin"
 import { supabase } from "@/integrations/supabase/client"
 import {
-  LayoutDashboard, Users, Star, CalendarDays, CreditCard, RefreshCcw,
+  LayoutDashboard, Users, Star, CalendarDays,
   AlertTriangle, Megaphone, Settings, ClipboardList, LogOut, Menu, X,
-  Loader2, ShieldX, Bell, ExternalLink, MessageSquare, Briefcase, Flag
+  Loader2, Bell, ExternalLink, Briefcase, Flag
 } from "lucide-react"
 import { formatDistanceToNow } from "date-fns"
 
@@ -16,8 +16,6 @@ const NAV_ITEMS = [
   { label: "Mentors & Verification", path: "/admin/mentors", icon: Star },
   { label: "Sessions", path: "/admin/sessions", icon: CalendarDays },
   { label: "Services", path: "/admin/services", icon: Briefcase },
-  { label: "Transactions", path: "/admin/transactions", icon: CreditCard },
-  { label: "Refund Requests", path: "/admin/refunds", icon: RefreshCcw, badgeKey: "refunds" as const },
   { label: "Reviews", path: "/admin/reviews", icon: Flag },
   { label: "Moderation Queue", path: "/admin/moderation", icon: AlertTriangle, badgeKey: "moderation" as const },
   { label: "Announcements", path: "/admin/announcements", icon: Megaphone },
@@ -31,8 +29,6 @@ const PAGE_TITLES: Record<string, string> = {
   "/admin/mentors": "Mentors & Verification",
   "/admin/sessions": "Sessions",
   "/admin/services": "Services",
-  "/admin/transactions": "Transactions",
-  "/admin/refunds": "Refund Requests",
   "/admin/reviews": "Reviews",
   "/admin/moderation": "Moderation Queue",
   "/admin/announcements": "Announcements",
@@ -42,14 +38,11 @@ const PAGE_TITLES: Record<string, string> = {
 
 /* ── Badge counts hook ── */
 function useAdminBadges() {
-  const [badges, setBadges] = React.useState({ refunds: 0, moderation: 0 })
+  const [badges, setBadges] = React.useState({ moderation: 0 })
 
   const load = React.useCallback(async () => {
-    const [refunds, reports] = await Promise.all([
-      supabase.from("refund_requests").select("id", { count: "exact", head: true }).eq("status", "pending"),
-      supabase.from("moderation_reports").select("id", { count: "exact", head: true }).eq("status", "pending"),
-    ])
-    setBadges({ refunds: refunds.count || 0, moderation: reports.count || 0 })
+    const reports = await supabase.from("moderation_reports").select("id", { count: "exact", head: true }).eq("status", "pending")
+    setBadges({ moderation: reports.count || 0 })
   }, [])
 
   React.useEffect(() => {

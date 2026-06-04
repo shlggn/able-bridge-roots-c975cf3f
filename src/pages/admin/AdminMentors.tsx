@@ -19,7 +19,6 @@ interface MentorRow {
   total_sessions: number
   average_rating: number | null
   review_count: number
-  stripe_onboarding_complete: boolean
   created_at: string
   community_statement: string | null
   profiles?: { full_name: string | null; status: string | null }
@@ -77,7 +76,6 @@ export default function AdminMentors() {
                 <th className="text-left px-4 py-3 font-medium text-muted-foreground">Verified</th>
                 <th className="text-left px-4 py-3 font-medium text-muted-foreground hidden md:table-cell">Sessions</th>
                 <th className="text-left px-4 py-3 font-medium text-muted-foreground hidden md:table-cell">Rating</th>
-                <th className="text-left px-4 py-3 font-medium text-muted-foreground hidden lg:table-cell">Stripe</th>
                 <th className="text-right px-4 py-3 font-medium text-muted-foreground">Actions</th>
               </tr>
             </thead>
@@ -100,11 +98,6 @@ export default function AdminMentors() {
                   <td className="px-4 py-3 hidden md:table-cell text-muted-foreground">{m.total_sessions}</td>
                   <td className="px-4 py-3 hidden md:table-cell text-muted-foreground">
                     {m.average_rating ? `${m.average_rating.toFixed(1)} (${m.review_count})` : "—"}
-                  </td>
-                  <td className="px-4 py-3 hidden lg:table-cell">
-                    <Badge variant={m.stripe_onboarding_complete ? "default" : "outline"}>
-                      {m.stripe_onboarding_complete ? "Connected" : "Not set up"}
-                    </Badge>
                   </td>
                   <td className="px-4 py-3 text-right">
                     {m.verified ? (
