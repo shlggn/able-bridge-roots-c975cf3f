@@ -100,13 +100,6 @@ export default function MentorAnalytics() {
           ariaLabel={`Average rating: ${data.averageRating?.toFixed(1) || "none"}. ${data.reviewCount} reviews.`}
         />
         <KpiCard
-          icon={DollarSign}
-          label="Total earnings"
-          value={`$${data.totalEarnings.toFixed(0)}`}
-          sub={`$${data.monthEarnings.toFixed(0)} this month`}
-          ariaLabel={`Total earnings: $${data.totalEarnings.toFixed(0)}. $${data.monthEarnings.toFixed(0)} this month.`}
-        />
-        <KpiCard
           icon={Eye}
           label="Profile views (30d)"
           value={String(data.profileViews30d)}

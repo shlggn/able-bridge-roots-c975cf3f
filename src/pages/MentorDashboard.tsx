@@ -38,7 +38,7 @@ export default function MentorDashboard() {
   const [todayBookings, setTodayBookings] = React.useState<DashboardBooking[]>([])
   const [upcomingBookings, setUpcomingBookings] = React.useState<DashboardBooking[]>([])
   const [pendingActions, setPendingActions] = React.useState<{ needsNotes: number; needsReply: number; pendingBookings: number }>({ needsNotes: 0, needsReply: 0, pendingBookings: 0 })
-  const [stats, setStats] = React.useState({ totalSessions: 0, avgRating: 0, reviewCount: 0, monthEarnings: 0, allTimeEarnings: 0 })
+  const [stats, setStats] = React.useState({ totalSessions: 0, avgRating: 0, reviewCount: 0 })
   const [hasAvailability, setHasAvailability] = React.useState(true)
   const [unreadConvos, setUnreadConvos] = React.useState<UnreadConvo[]>([])
 
@@ -73,11 +73,8 @@ export default function MentorDashboard() {
         .select("total_sessions, average_rating, review_count")
         .eq("user_id", user.id)
         .single(),
-      // Transactions this month
-      supabase
-        .from("transactions")
-        .select("mentor_payout_usd, created_at")
-        .eq("status", "completed"),
+      // (Transactions removed — payments disabled)
+      Promise.resolve({ data: [] as any[] }),
       // Conversations with unread
       supabase
         .from("conversations")
@@ -134,36 +131,11 @@ export default function MentorDashboard() {
 
     // Stats
     const mp = mentorRes.data
-    // Calculate earnings from transactions linked to this mentor's bookings
-    const allTrans = transRes.data || []
-    // We need to filter by this mentor's bookings - fetch booking IDs
-    const { data: mentorBookingIds } = await supabase
-      .from("bookings")
-      .select("id")
-      .eq("mentor_id", user.id)
-    const myBookingIds = new Set((mentorBookingIds || []).map(b => b.id))
-
-    let monthEarnings = 0
-    let allTimeEarnings = 0
-    // Re-fetch with booking filter
-    const { data: myTrans } = await supabase
-      .from("transactions")
-      .select("mentor_payout_usd, created_at, booking_id")
-      .eq("status", "completed")
-    for (const t of myTrans || []) {
-      if (t.booking_id && myBookingIds.has(t.booking_id)) {
-        const payout = Number(t.mentor_payout_usd) || 0
-        allTimeEarnings += payout
-        if (t.created_at && t.created_at >= monthStart) monthEarnings += payout
-      }
-    }
 
     setStats({
       totalSessions: mp?.total_sessions || 0,
       avgRating: mp?.average_rating || 0,
       reviewCount: mp?.review_count || 0,
-      monthEarnings,
-      allTimeEarnings,
     })
 
     // Pending actions
@@ -247,15 +219,6 @@ export default function MentorDashboard() {
                 <p className="text-xl font-bold text-foreground" aria-label={`Average rating: ${stats.avgRating.toFixed(1)} from ${stats.reviewCount} reviews`}>
                   {stats.avgRating > 0 ? `★ ${stats.avgRating.toFixed(1)}` : "—"}
                 </p>
-              </div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-4 flex items-center gap-3">
-              <div className="rounded-lg bg-green-500/10 p-2"><DollarSign className="h-5 w-5 text-green-600" /></div>
-              <div>
-                <p className="text-sm text-muted-foreground">This month</p>
-                <p className="text-xl font-bold text-foreground" aria-label={`Earnings this month: $${stats.monthEarnings.toFixed(0)}`}>${stats.monthEarnings.toFixed(0)}</p>
               </div>
             </CardContent>
           </Card>
