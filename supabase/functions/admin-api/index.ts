@@ -362,12 +362,11 @@ Deno.serve(async (req) => {
 
       case "get_chart_data": {
         const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
-        const [signups, sessions, revenue] = await Promise.all([
+        const [signups, sessions] = await Promise.all([
           adminClient.from("profiles").select("role, created_at").gte("created_at", thirtyDaysAgo),
           adminClient.from("bookings").select("status, created_at").gte("created_at", thirtyDaysAgo),
-          adminClient.from("transactions").select("amount_usd, platform_fee_usd, created_at, status").gte("created_at", thirtyDaysAgo),
         ]);
-        return json({ signups: signups.data || [], sessions: sessions.data || [], revenue: revenue.data || [] });
+        return json({ signups: signups.data || [], sessions: sessions.data || [], revenue: [] });
       }
 
       default:
