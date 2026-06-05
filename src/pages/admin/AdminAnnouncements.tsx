@@ -43,7 +43,7 @@ export default function AdminAnnouncements() {
                 <SelectItem value="all_mentees">All Mentees</SelectItem>
                 <SelectItem value="all_mentors">All Mentors</SelectItem>
                 <SelectItem value="unverified_mentors">Unverified Mentors</SelectItem>
-                <SelectItem value="no_stripe_mentors">Mentors Not on Stripe</SelectItem>
+                
                 <SelectItem value="inactive_30d">Users Inactive 30+ Days</SelectItem>
               </SelectContent>
             </Select>
