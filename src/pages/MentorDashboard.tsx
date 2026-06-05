@@ -53,11 +53,9 @@ export default function MentorDashboard() {
 
     const now = new Date()
     const todayStart = startOfDay(now).toISOString()
-    const todayEnd = endOfDay(now).toISOString()
-    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString()
 
     // Fetch all in parallel
-    const [bookingsRes, mentorRes, transRes, convosRes, reviewsRes, notesRes, availRes] = await Promise.all([
+    const [bookingsRes, mentorRes, convosRes, reviewsRes, notesRes, availRes] = await Promise.all([
       // Bookings (upcoming confirmed)
       supabase
         .from("bookings")
@@ -73,8 +71,6 @@ export default function MentorDashboard() {
         .select("total_sessions, average_rating, review_count")
         .eq("user_id", user.id)
         .single(),
-      // (Transactions removed — payments disabled)
-      Promise.resolve({ data: [] as any[] }),
       // Conversations with unread
       supabase
         .from("conversations")
